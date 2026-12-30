@@ -19,7 +19,6 @@ import '../../core/platform/platform_info.dart';
 import '../../core/storage/preferences.dart';
 import '../../data/repositories/downloads_repository.dart'
     show defaultDesktopFolder;
-import '../updates/update_providers.dart';
 import 'gallery_flow.dart';
 import 'settings_labels.dart';
 import 'widgets/settings_group.dart';
