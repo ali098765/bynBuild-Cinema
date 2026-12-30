@@ -1,0 +1,172 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../data/models/media_item.dart';
+import '../../features/details/title_menu.dart';
+import '../theme/marquee_colors.dart';
+import '../theme/marquee_text.dart';
+import 'context_menu.dart';
+import 'media_image.dart';
+import 'media_text.dart';
+import 'pressable.dart';
+
+/// Height of the two text lines under a poster.
+const double posterTextHeight = 44;
+
+/// A 2:3 poster with the title (one line) and "year · genre" under it
+/// (DESIGN.md §5). It is a single focusable button; the focus ring is
+/// `bulb` so keyboard users on desktop can see where they are, and a mouse
+/// hover draws a `velvetStrong` ring and a `bulb` title (docs/DESKTOP.md §4).
+/// On desktop a right-click offers [titleMenu] (§5.7).
+class PosterCard extends ConsumerStatefulWidget {
+  const PosterCard({
+    super.key,
+    required this.item,
+    required this.onTap,
+    this.meta,
+    this.menu,
+    this.onLongPress,
+  });
+
+  final MediaItem item;
+  final VoidCallback onTap;
+
+  /// Under the title, instead of "year · genre".
+  final String? meta;
+
+  /// A right-click, instead of [titleMenu].
+  final FutureOr<List<ContextMenuItem>> Function()? menu;
+
+  /// A long press, and a right-click on a phone.
+  final VoidCallback? onLongPress;
+
+  /// The card's height for a given width. With a bigger font ([scaler],
+  /// the user's text size) the two lines get the room they grow by: at
+  /// Android's "Large" (1.3×) they overflowed the fixed 44 dp by 3.
+  static double heightFor(
+    double width, [
+    TextScaler scaler = TextScaler.noScaling,
+  ]) {
+    // The title (label: 14 at 1.2) and "year · genre" (11 at 1.35).
+    final grow = (scaler.scale(14) - 14) * 1.2 + (scaler.scale(11) - 11) * 1.35;
+    return width * 1.5 +
+        posterTextHeight +
+        (grow > 0 ? grow.ceilToDouble() : 0);
+  }
+
+  @override
+  ConsumerState<PosterCard> createState() => _PosterCardState();
+}
+
+class _PosterCardState extends ConsumerState<PosterCard> {
+  static const _radius = BorderRadius.all(MarqueeRadius.poster);
+
+  /// Raw finger-down, independent of [Pressable]'s desktop-only `pressed`
+  /// (DESIGN.md §1): a phone gets its own soft neon lift on touch, not only
+  /// a mouse's. A [Listener] only watches, so it never steals the tap from
+  /// the [Pressable]'s own [InkWell] underneath.
+  bool _down = false;
+
+  void _setDown(bool value) {
+    if (value != _down) setState(() => _down = value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = MarqueeText.of(context);
+    final item = widget.item;
+    final title = context.titleOf(item);
+    final meta = widget.meta ?? context.cardMeta(item);
+    final duration = stateDuration(context);
+    return Listener(
+      behavior: HitTestBehavior.translucent,
+      onPointerDown: (_) => _setDown(true),
+      onPointerUp: (_) => _setDown(false),
+      onPointerCancel: (_) => _setDown(false),
+      child: Pressable(
+        onTap: widget.onTap,
+        onLongPress: widget.onLongPress,
+        onSecondaryTap: widget.onLongPress,
+        menu:
+            widget.menu ??
+            () => titleMenu(context, ref, item, onOpen: widget.onTap),
+        label: meta.isEmpty ? title : '$title, $meta',
+        borderRadius: _radius,
+        builder: (context, s) {
+          final lit = s.pressed || _down;
+          // The keyboard's ring wins; a touch or mouse press glows cyan,
+          // a mouse hover alone draws the quieter `velvetStrong` ring
+          // (docs/DESKTOP.md §4).
+          final ring = s.focused
+              ? MarqueeColors.bulb
+              : lit
+              ? MarqueeColors.bulb
+              : s.hovered
+              ? MarqueeColors.velvetStrong
+              : null;
+          return AnimatedScale(
+            scale: lit ? 0.96 : 1.0,
+            duration: duration,
+            curve: Curves.easeOut,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AspectRatio(
+                  aspectRatio: 2 / 3,
+                  child: AnimatedContainer(
+                    duration: duration,
+                    curve: Curves.easeOut,
+                    decoration: BoxDecoration(
+                      borderRadius: _radius,
+                      boxShadow: lit
+                          ? [
+                              BoxShadow(
+                                color: MarqueeColors.bulb.withAlpha(110),
+                                blurRadius: 18,
+                                spreadRadius: 1,
+                              ),
+                            ]
+                          : const [],
+                    ),
+                    foregroundDecoration: BoxDecoration(
+                      borderRadius: _radius,
+                      border: Border.all(
+                        color: ring ?? MarqueeColors.velvetStrong.withAlpha(0),
+                        width: 2,
+                      ),
+                    ),
+                    child: MediaImage(
+                      url: item.posterUrl,
+                      borderRadius: _radius,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                AnimatedDefaultTextStyle(
+                  duration: duration,
+                  curve: Curves.easeOut,
+                  style: (s.hovered || lit)
+                      ? text.label.copyWith(color: MarqueeColors.bulb)
+                      : text.label,
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                Text(
+                  meta,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.caption.copyWith(fontSize: 11),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}

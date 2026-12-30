@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- AppStream metadata, inside the AppImage (docs/PACKAGING.md §3): what
+     software centres and AppImage catalogues show about the app.
+     Validate: appstreamcli validate - -no-net <this> -->
+<component type="desktop-application">
+  <id>io.github.sharon_xa.cinemakom</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+
+  <name>Cinemakom</name>
+  <name xml:lang="ar">سينماكم</name>
+  <summary>Movies and series from Cinemana</summary>
+  <summary xml:lang="ar">أفلام ومسلسلات من سينمانا</summary>
+
+  <developer id="io.github.sharon_xa">
+    <name>sharon-xa</name>
+  </developer>
+
+  <description>
+    <p>
+      An alternative app for Cinemana: browse and watch its movies, series
+      and anime, in English or Arabic.
+    </p>
+    <p xml:lang="ar">
+      تطبيق بديل لسينمانا: تصفّح أفلامه ومسلسلاته وأنميه وشاهدها، بالعربية أو الإنجليزية.
+    </p>
+    <ul>
+      <li>Search, genres and lists, with Continue watching and your own list</li>
+      <li xml:lang="ar">البحث والتصنيفات والقوائم، مع متابعة المشاهدة وقائمتك الخاصة</li>
+      <li>A player with subtitles, quality choice, speed and Skip intro</li>
+      <li xml:lang="ar">مشغّل مع الترجمة واختيار الجودة والسرعة وتخطي المقدمة</li>
+      <li>Downloads to watch offline</li>
+      <li xml:lang="ar">التنزيل للمشاهدة دون اتصال</li>
+      <li>A full right-to-left layout in Arabic</li>
+      <li xml:lang="ar">واجهة كاملة من اليمين إلى اليسار بالعربية</li>
+    </ul>
+  </description>
+
+  <launchable type="desktop-id">io.github.sharon_xa.cinemakom.desktop</launchable>
+
+  <url type="homepage">https://cinemakom.com</url>
+  <url type="bugtracker">https://github.com/sharon-xa/cinemakom/issues</url>
+  <url type="vcs-browser">https://github.com/sharon-xa/cinemakom</url>
+
+  <categories>
+    <category>AudioVideo</category>
+    <category>Video</category>
+    <category>Player</category>
+  </categories>
+  <keywords>
+    <keyword>movies</keyword>
+    <keyword>series</keyword>
+    <keyword>anime</keyword>
+    <keyword>streaming</keyword>
+    <keyword>Cinemana</keyword>
+    <keyword xml:lang="ar">أفلام</keyword>
+    <keyword xml:lang="ar">مسلسلات</keyword>
+    <keyword xml:lang="ar">سينمانا</keyword>
+  </keywords>
+
+  <screenshots>
+    <screenshot type="default">
+      <caption>Home</caption>
+      <image>https://raw.githubusercontent.com/sharon-xa/cinemakom/main/docs/screenshots/desktop-home.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>The player</caption>
+      <image>https://raw.githubusercontent.com/sharon-xa/cinemakom/main/docs/screenshots/desktop-player.png</image>
+    </screenshot>
+  </screenshots>
+
+  <requires>
+    <internet>always</internet>
+    <display_length compare="ge">768</display_length>
+  </requires>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+
+  <!-- OARS describes the app itself for the store; it isn't a ratings
+       feature in the app (AGENTS.md). -->
+  <content_rating type="oars-1.1"/>
+
+  <releases>
+    <release version="3.1.1" date="2026-12-20">
+      <description>
+        <p>Check for updates yourself: Settings, under Help, shows the version you have and checks when you press it.</p>
+      </description>
+    </release>
+    <release version="3.1.0" date="2026-12-20">
+      <description>
+        <p>Cinemakom tells you when a newer version is out.</p>
+        <ul>
+          <li>Home shows a line with Update, which opens cinemakom.com. Closing it hides it until the next version.</li>
+          <li>Settings, under Help, shows the new version too, and can turn the check off.</li>
+          <li>A series Cinemana no longer lists says so, instead of a vague error.</li>
+        </ul>
+      </description>
+    </release>
+    <release version="3.0.2" date="2026-12-18">
+      <description>
+        <p>Cinemakom has its own address, cinemakom.com, and bug reports go to support@cinemakom.com.</p>
+        <ul>
+          <li>Settings says where the films and series come from: Cinemana, by Earthlink.</li>
+          <li>The links in the app and the install script go to cinemakom.com.</li>
+        </ul>
+      </description>
+    </release>
+    <release version="3.0.1" date="2026-12-14">
+      <description>
+        <p>The library opens again after going back to an older version and updating, and the install script is easier to follow.</p>
+        <ul>
+          <li>Continue watching, favorites and downloads come back if they looked empty after that.</li>
+          <li>The install script shows its progress, continues a dropped download and cleans up a damaged install.</li>
+        </ul>
+      </description>
+    </release>
+    <release version="3.0.0" date="2026-12-14">
+      <description>
+        <p>Faster downloads that don't lose what they saved, an app that still works without Cinemana, and a new look on the desktop. It needs a Linux system from 2024 or later, with Wayland.</p>
+        <ul>
+          <li>Downloads use several connections, continue where they stopped and are checked when they finish.</li>
+          <li>When Cinemana can't be reached, the app says why and puts your downloads first.</li>
+          <li>A top bar with search, smoother scrolling, right-click menus and keyboard control.</li>
+          <li>Smoother 4K playback.</li>
+        </ul>
+      </description>
+    </release>
+    <release version="2.0.0" date="2026-11-25">
+      <description>
+        <p>Cinemakom for Linux is now an AppImage, with an install script.</p>
+        <ul>
+          <li>Install for your user with one command, and run it again to update. AppImage managers can update it too.</li>
+          <li>The player brings its own libmpv and FFmpeg, and uses your GPU to decode where it can.</li>
+          <li>Your library, posters and logs are kept in the standard folders, and opening the app again shows the window that's already open.</li>
+          <li>Downloads are more reliable: they pick up where they stopped, and never delete your videos.</li>
+          <li>Settings → Help has an Activity log and a way to report a bug.</li>
+        </ul>
+      </description>
+    </release>
+    <release version="1.0.0" date="2026-11-20">
+      <description>
+        <p>The first release.</p>
+      </description>
+    </release>
+  </releases>
+</component>

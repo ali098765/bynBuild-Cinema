@@ -1,0 +1,377 @@
+# Memory: the investigation and fix plan
+
+> **Status (2026-12-02):** **M0 and M1 done**, Windows too (2026-12-02, findings 23–25). **M2's fixes are done** on every platform measured: fix 1 (Linux `malloc_trim` after closing, ~35 MB), fix 2 (Android: one Java GC after closing, 120–180 MB back on the phone and ~180 on the TV), fix 4 (2 glibc arenas, Linux: T2 and T4 pass; ~20–40 ms on a reopen on NVIDIA, the owner's call), fix 5 (image caches: the TV 100 MB at 2×, ~150–190 MB less; the phone 80 MB, ~60 MB less, the owner's choice), item 7 (the TV's held-key image loads: browse's highest RSS 1,024 → 757 MB) and item 8 (posters faster: a 5,000-file disk cache, 20 downloads at once, on-screen first; a revisited genre's posters in 16 ms instead of 2.4 s). Fix 3 is closed and fix 6 dropped (§2.0). The baselines are recorded for this PC, the laptop, the phone and the TV, start and seeks without the internet (§4.4a). **The owner checked the TV: "the TV is good now"** (release `v2.0.0-47-g771a331`). **M3 on desktop is done: every target passes on this PC and the laptop** (release builds; T1/T2 on anonymous memory, NVIDIA's driver counted out; fix 1 now trims twice), **and on the owner's Windows PC with no Windows fix at all** (2026-12-02: T1 +19 MB, T2 +11, T3 +5, T4 −1; finding 23). **Next:** M3 on the phone and the TV (their reruns), and the owner's checks on the phone and the laptop (a new AppImage). **Compare with and without a change in one install** (`MEMORY_AB`, `IMAGE_ROUNDS`): one build, one install, the same minutes of network for both sides; keep a change only if no performance number got worse (§2.1). Tick each box as it's done, with the date and the numbers. **Read this before changing caches, buffers, or how the player opens and closes.**
+
+> **Where we stopped (2026-11-30, end of session; everything committed on `main`, not pushed):**
+> - **Left in the plan, all M3:** (1) rerun cycle, browse and long on the phone (~45 min, unattended once plugged in) and the TV (its runs of 2026-11-29/30 pass, but came before items 7–8; the second trim is Linux only); (2) the owner's checks on the phone (the phone has a profile test build since 2026-12-07, V4 of docs/PLAYER_PERF.md: install a release APK first) and the laptop (build a new AppImage first, `tool/build_appimage.sh --install`: the installed `v2.0.0-37-gd1ff865` predates fixes 5–8 and the second trim); (3) ~~Windows~~ done 2026-12-02 (M3's Windows table). Then tick M3's last box (PLAYER.md and TV.md are up to date).
+> - **Open on Linux:** T1, judged on anonymous memory since 2026-11-29 (§2.0, 5), is +75 MB on the laptop and +69 on this PC after the first close, against ≤ +60 (`cycle-cap`, `*-cycle-fix4-cap`; RSS +102 and +139, with ~50 MB of library code loaded once, finding 17). Keep looking only where cheap. T2 passes (−5 and −11 MB over 4 videos) and so does T4 (+1 and +9 MB in the last 5 minutes of 20).
+> - **The phone (2026-11-30): fix 5 done**, 80 MB (100, 80 and 60 measured in one install each; the owner chose 80). Item 8's disk cache and downloads apply there too, unmeasured on the phone. Installs needed no prompt ("Verify apps over USB" is off).
+> - **The TV (2026-11-30): done, and checked by the owner ("the TV is good now").** Cycle, browse, long and `images` all ran on the TV UI; the perf baseline ran without the internet through `adb reverse` (this PC's firewall blocks the LAN). Fixes 5, 7 and 8 are in; the release `v2.0.0-47-g771a331` (version code 1002, `dist/`) is installed on it. The TV's slow start and far seeks are the device's, not the network's: a separate player task (PLAYER.md §14). Every `flutter drive` on the TV replaces the installed release and wipes its data; `tool/tv_keep_awake.sh on|watch|off` keeps it awake unattended.
+> - **Time anything touching start or seeks without the internet** (§4.4a). The 4K test file is in `build/memory/local/` here and in `~/cinemakom-memtest/` on the laptop, with `serve_video.py`, `run.sh` and the test bundles.
+> - **Desktop (2026-11-30): M3 done, every target passes on both machines** (the table in M3). Fix 1 trims a second time now. The laptop has run every M3 test; the owner's own check there wants a new AppImage (the installed one was `v2.0.0-37-gd1ff865`; since 2026-12-07 it has `v2.0.0-145-g8a98fda`, with every fix and the video layer). **The owner is trying the installed AppImage** on both machines: the memory after closing, and the player UI (docs/PLAYER.md §14: with the controls up, the video follows Flutter's 60 Hz clock, which only this PC's 200 Hz VRR screen shows).
+
+> **Changed since the first baseline (2026-11-26, PRs #7–#11 merged):** #8 gives mpv's disk cache its own folder (`demuxer-cache-dir` = `<cache>/mpv-cache`). Without one, mpv's cache file never opened and the whole buffer stayed in RAM: that was finding 8. With it, the buffer is on disk, and 4K uses 200–500 MB less (finding 17). #7 makes 4K the default quality, so 4K is what most users now play (the tests already ran at 4K). **The memory test now gives itself the app's folders** (`build/memory/appdirs`, as `initAppDirs` does for the app); `MEMORY_APP_DIRS=false` runs it the old way. Every report now ends with the app's own `memory` log lines (open, close, and what each trim gave back).
+
+The goal: **memory comes back when a feature is done with it, and stays flat over a long session.** Closing the player returns the app to about what it used before the video. Ten videos in a row use no more than one. Browsing for an hour levels off. This matters most on the weakest devices we support: low-end phones and TVs with 1.5 to 2 GB of RAM, where Android kills the app in the background, or the TV stutters, long before a desktop notices.
+
+## 1. What the owner saw (2026-11-25, Omarchy laptop, AppImage, mpv engine)
+
+1. **Fresh start: about 250 MB.** While browsing it climbs slowly: 259, then the 260s.
+2. **About 850 MB while a 4K video plays.** That could be reasonable (§3.1).
+3. **After the video closes, the 850 MB stays.** It doesn't drop back towards 250.
+4. Not checked yet: phones and TVs (ExoPlayer, a different engine), and Windows (mpv).
+
+## 2. What "fixed" means (targets)
+
+The numbers were set before measuring; M1 (§5) keeps them. *T1 and T2 on desktop are judged on anonymous memory* (owner, 2026-11-29 and -30), on a release build (§4.1): the ~50 MB of libmpv and FFmpeg code the first video loads stays mapped by design (file-backed and shared, not a leak), so it's left out; RSS is still reported beside it (`tool/memory_report.dart`). Where each stands now:
+- **Windows** *(2026-12-02, the owner's PC, release builds)*: **T1–T4 all pass with no fix** (finding 23). Anonymous memory there is the private working set (§4.1).
+- **T1** *(2026-11-30)*: **passes on the TV** (+29 MB, finding 18) **and on this PC in a release build** (+17 MB anonymous, RSS +58; finding 22). Profile builds read ~+65–70 on desktop, of which +17 MB is the Dart VM's profiler buffer, which a release build doesn't have: **judge desktop T1 and T2 on a release build** (§4.1). The laptop's release run is still to do (M3); in profile it read +75. *Before (2026-11-29):* desktop on anonymous memory, profile builds, with fixes 1 and 4: +69 MB on this PC and +75 on the laptop (RSS +139 and +102). The phone, with fix 2: RSS +90 (anonymous to check on the next phone run). *Before:* T1 failed everywhere: +287 MB (laptop, before #8), +224 (this PC after #8; +423 before), +249 (phone) over start after the first close. With M2's fixes the experiments reached +93 (laptop, trim alone, before #8), +161 to +211 (this PC, trim, after #8: finding 17), +90 (phone, fix 2: a Java GC after closing). So T1 is close on the phone; on desktop what's left is mostly glibc's arenas (fix 4) and +54 MB of library code loaded once.
+- **T2** passes once memory levels off (by the 5th video); measured over 10 videos it fails only from the first videos' climb. It becomes a real check once T1 holds.
+- **T3** passes on Intel and the phone; on this PC only NVIDIA's driver breaks it (finding 5).
+- **T4** passes on the phone, and on desktop after the last seek.
+- **T5** is set per device from the M2 baseline: what each plays 4K with now, as the most it may use after M2.
+
+| # | Target | Measured how |
+|---|---|---|
+| T1 | **Closing the player gives memory back:** 30 s after closing, RSS is within **+60 MB** of before the video opened | The cycle test (§4.1) |
+| T2 | **No leak across videos:** after 10 open, play, close cycles, RSS after the 10th close is within **+20 MB** of after the 1st | The cycle test |
+| T3 | **Browsing levels off:** scrolling all of Home and 3 genre pages, then idling 10 minutes, rises less than **+10 MB** in the last 5 minutes | The browse test (§4.2) |
+| T4 | **4K playback stays bounded:** over 20 minutes of 4K, RSS rises less than **+20 MB** in the last 5 minutes (each seek steps it up before then, by design) | The long-play test (§4.3) |
+| T5 | **Budgets per device:** while playing 4K, phone and TV stay under the numbers set in M1 (TV.md §9 measured 613 MB on the TCL) | The perf tests (`player_perf_test`, `tv_perf_test`) |
+
+### 2.0 The owner's decisions of 2026-11-29
+
+Asked one by one, to finish the plan:
+1. **The TV's image-load backlog (M2 item 7): do it, measured first.** Build it, measure on the TV (memory, `tv_perf_test`, how soon posters appear while a key is held), keep it only if it looks and feels right to the owner.
+2. **The TV genre grid's UI jank** (finding 19): measure it with item 7, which may help it, then profile what the grid builds per row if it's still over budget.
+3. **The TV's slow start and far seeks: a separate player task** (PLAYER.md §14), not this plan's.
+4. **ExoPlayer's buffer on phones and TVs: leave it.** Every target passes, and smooth playback comes first: fix 3 is closed for them.
+5. **T1 on desktop: judged on anonymous memory**, without the library code loaded once (§2). *Then (2026-11-30): it passes on a release build, +17 MB (finding 22).*
+6. **Fix 6 (clear posters while a video plays): dropped.** Every target passes with fixes 2 and 5, and it would re-decode posters after every video.
+7. **Windows: later**, when a machine is available (the item stays open). *Then (2026-12-02): measured on the owner's Windows PC; every target passes (findings 23–25).*
+8. **The TV's release app:** build a fresh 32-bit release (with fix 5) and install it at the end of the next TV session, after the test runs (each run replaces it).
+9. **The phone's fix 5 compares 100 against 60 MB** (60 still holds all of Home, ~50 MB). *Then (2026-11-30): 80 measured too, and the owner chose 80 MB.*
+10. **4× TVs keep 250 MB** until one is measured.
+11. Commit on `main`, no push.
+12. *(2026-11-30)* **T2 on desktop is judged on anonymous memory too**, like T1; **NVIDIA's driver allocation (finding 5) is counted out** of this PC's T2 and T3; **the laptop's T2 gap was to be found** (it was: fix 1's second trim).
+
+### 2.1 Performance comes first (owner, 2026-11-26)
+
+**No memory saving is worth a slower app.** Every M2 change is measured against the baseline below, on the same device, before it's kept. If any number gets worse beyond the run-to-run noise, the change is reverted or reworked, whatever memory it saves. Time start and seeks without the internet (§4.4a): over the CDN their noise is seconds. *One exception, the owner's (2026-11-27):* fix 4's arena cap, ~20–40 ms on a reopen on NVIDIA for ~200 MB.
+
+| # | Must not get worse | Measured how |
+|---|---|---|
+| P1 | **4K playback:** mpv's dropped and late frames over 60 s of 4K (`frame-drop-count`, `decoder-frame-drop-count`, `vo-delayed-frame-count`); on the TV, `tool/tv_cadence.sh` | The perf baseline (M2, first item) |
+| P2 | **Start and seek:** time from opening to the first frame; a seek inside the buffer stays instant, forward *and back* (the back buffer, finding 8); a seek outside it plays within 2 s (PLAYER.md §1) | The same |
+| P3 | **No stalls:** no rebuffering during 20 minutes of 4K on a normal connection (mpv's `paused-for-cache`) | The long-play run |
+| P4 | **Smooth UI:** frame times with the player's controls up (`player_perf_test`), scrolling (`scroll_perf_test`), the TV's Home and player (`tv_perf_test`) | The existing perf tests |
+| P5 | **Going back is quick:** returning from the player to the page shows its posters without reloading them | Watch it, and the image cache's hits |
+
+How each fix stays off the hot path:
+- **`malloc_trim`** runs only after the player has closed, never while a video plays, and off the UI thread (it can take tens of milliseconds), so no frame waits for it.
+- **The arena cap** is kept only if P1 and P3 stay the same: fewer arenas means mpv's threads share the allocator's locks.
+- **The back buffer** keeps enough for an instant seek back of the usual jumps (−10 s, −30 s); P2 checks it.
+- **Image cache caps** are lowered only if P4 and P5 stay the same: a cap too small re-decodes posters while scrolling back.
+
+## 3. Suspects (what's known before measuring)
+
+Each marked from M1's findings (§5): **confirmed**, **ruled out**, or still open. Every platform is measured (the TV since 2026-11-29, Windows since 2026-12-02).
+
+### 3.1 Desktop player (mpv, `media_kit_engine.dart`)
+- **The read-ahead buffer is 192 MB on desktop** (`_bufferBytes`, 64 MB on mobile), plus `cache-secs` 60 and `cache-on-disk`. Up to 192 MB of the 850 MB can be this, by design. **Confirmed, and twice that:** media_kit's `bufferSize` also sets the back buffer, and `cache-on-disk` doesn't keep it out of RAM, so ~300 MB of the 4K peak (finding 8).
+- **Decoded 4K frames:** about 12 MB each (NV12), and mpv queues several, plus GPU copy-back (`vaapi-copy`) and the texture media_kit draws into. **Part of the peak, all given back:** the GPU mappings return to their start size after closing (finding 6).
+- **Freed but not returned** *(Linux only: Windows gives it back by itself, finding 23)*: closing calls `player.dispose()` (`_release`), and a test checks no native player stays alive (`livePlayers`). But glibc keeps freed memory in its per-thread arenas for reuse, and mpv and FFmpeg use many threads. RSS would then stay high without a leak. The next video reuses it. **Confirmed: the main cause on desktop** (findings 2, 6, 9). No leak (heaptrack, finding 3).
+- **media_kit_video's texture and GL objects** (`NativeVideoController`): whether they are freed on dispose is unverified. **Ruled out:** freed (heaptrack, finding 3; the GPU mappings, finding 6).
+
+- **Found in M1, not a suspect before: NVIDIA's GL driver** allocates ~100 MB on a thread of its own about 10 minutes in, idle or not (finding 5). Not on Intel. Not ours to fix.
+
+### 3.2 Phone and TV player (ExoPlayer, `exo_player_engine.dart`)
+- Different engine, so nothing in §3.1 carries over. ExoPlayer's own buffer, MediaCodec's output surfaces, and video_player's texture. Android splits memory into Java heap, native, and graphics (`dumpsys meminfo`). Each needs its own check. **Phone: ExoPlayer's buffer (~150 MB Java) waits for a garbage collection after closing, and one collection frees it all** (finding 11). No leak. **The TV the same:** the Java heap is back to 9–11 MB after every close, and T1–T4 pass there (findings 18, 21).
+
+### 3.3 Images
+- **Phone and desktop use Flutter's default image cache** (up to 100 MB, 1000 images). Nothing sets it. That may be the slow climb in §1.1. It should level off at the cap. **Confirmed: it is the climb, and it levels off at 100 MB** (findings 4, 9, 12). On the phone it costs ~2.6× that in graphics memory (finding 12).
+- **The TV sets 150 MB at 2× and 250 MB at 4×** (`TvImage.sizeCache`, TV.md §9.1): *above* the default, on the weakest devices. Plus `hdUrl` originals on focus. **Confirmed (finding 19): each MB of it costs the TV ~3–4 MB of RSS; now 100 MB at 2× (fix 5).** **Found in M1, not a suspect before: a held key started a load for every poster it passed** (finding 20; fixed by item 7).
+- **Found after M2 (2026-11-30): the posters' disk cache keeps only 200 files** (`flutter_cache_manager`'s default `maxNrOfCacheObjects`, on every platform), and browsing touches far more (thumbnails and the TV's HD originals), so posters already seen are downloaded again, 10 at a time. Disk, not RAM: item 8.
+- **Decoded posters stay cached while a video plays.** They aren't needed then, and they compete with the player for RAM.
+- `MediaImage` decodes at display width (`memCacheWidth`), which keeps each image small. Check that every image path uses it (seek previews, hero banners, the TV's HD swap).
+
+### 3.4 Dart side
+- Providers kept alive (14 files use `keepAlive` or `autoDispose`): a page's provider that never disposes, or a family that grows with every title opened. **Ruled out** (findings 14, 15).
+- Streams, controllers, listeners and timers not cancelled when a screen or the player closes (`Timer.periodic` in `player_controller.dart` and `diagnostics.dart`). **Ruled out** (finding 15).
+- `EventLog` and other in-memory buffers: check they are capped. **Ruled out: capped** (finding 15).
+
+### 3.5 Downloads
+- A long download (GBs) shouldn't hold growing buffers in memory. **Ruled out:** ~40–50 MB while it runs (finding 16).
+
+## 4. How we measure
+
+### 4.1 The cycle test (new: `integration_test/memory_test.dart`)
+Through the real app and engine, live API:
+1. Open the app, settle, record **before**.
+2. Repeat 10 times: open a 4K title, play 60 s, record **playing**; close, wait 30 s, record **after close #n**.
+3. Report each step as JSON (`test_driver/perf_driver.dart`, like the perf tests).
+
+**Desktop T1 and T2 on a release build** (2026-11-30, finding 22): a profile build carries the Dart VM's profiler (`[anon:dart-profiler]`, +17 MB after the first video) and service, which the real app doesn't. Build the test as a release bundle and run it by itself; it prints its report as one `MEMORY_JSON` line (no Dart heap numbers: no VM service), and the window stays open after it, so stop it then:
+
+```bash
+fvm flutter build linux --release -t integration_test/memory_test.dart --dart-define=MEMORY_SCENARIO=cycle --dart-define=CYCLES=4 --dart-define=PLAY_SECONDS=20
+build/linux/x64/release/bundle/cinemakom > build/memory/run.log 2>&1 &   # stop it once MEMORY_JSON is in the log
+grep -o 'MEMORY_JSON .*' build/memory/run.log | sed 's/^MEMORY_JSON //' > build/memory/<name>.json
+```
+
+**On Windows** (2026-12-02) the same, from Git Bash or PowerShell, in the repo (the test's folders are relative to it): `fvm flutter build windows --release -t integration_test/memory_test.dart --dart-define=MEMORY_SCENARIO=cycle`, copy `build/windows/x64/runner/Release` aside (the next build replaces it), then run its `cinemakom.exe` with standard output sent to a file (`Start-Process -RedirectStandardOutput`) and stop it once `MEMORY_JSON` is in that file. Don't open the installed Cinemakom meanwhile: the runner lets one instance run, and a second launch only brings the first to the front.
+
+Each record: `ProcessInfo.currentRss`, Dart heap used and capacity (VM service `getMemoryUsage`, profile mode), `MediaKitEngine.livePlayers`, the image cache's `currentSizeBytes` and `liveImageCount`. On Linux add `/proc/self/smaps_rollup` (anonymous vs file-backed). On Windows (`K32GetProcessMemoryInfo`), `anon` is the private working set (resident and the app's alone, not the libraries' code: what Task Manager's Memory column shows), and `priv` is private bytes (committed, resident or not). On Android add `dumpsys meminfo <package>` (Java, native, graphics) from the driver side.
+
+Run on: Linux (this PC), the Omarchy laptop, the phone (`flutter drive --profile`), the TCL TV, Windows (the owner's PC, since 2026-12-02).
+
+### 4.2 The browse test
+Scroll all of Home, open 3 genre pages and scroll each 10 pages, open 10 titles, then idle 10 minutes. Record every 30 s. Phone, desktop and TV.
+
+### 4.3 The long-play test
+20 minutes of 4K, RSS every 30 s. Includes a few seeks and a quality switch. Phone, desktop and TV.
+
+### 4.4 Telling a leak from held memory
+- **Grows every cycle:** a leak. Find which side: if Dart heap grows, take two heap snapshots (DevTools) and diff them. If only native grows, look at the engine (mpv handles, textures, ExoPlayer instances).
+- **Rises on the first cycle, then flat:** held memory. On Linux, check by calling `malloc_trim(0)` after close: if RSS then drops, it's the allocator, not a leak.
+- **Which kind of memory grew** (2026-11-30): `tool/smaps_watch.sh <test log> <out dir> 'bundle/cinemakom'` snapshots `/proc/<pid>/smaps` at every sample; `tool/smaps_group.py <before> <after>` splits the difference into glibc's main heap and arenas, the Dart heap and profiler, GPU mappings, libraries and the rest. It found the Dart profiler in profile builds (finding 22) and the laptop's late frees (M3).
+
+### 4.4a Timing without the internet (2026-11-27)
+**The internet decides start and the far seeks, not the player.** Over the CDN a 4K start takes 2.3–4.9 s and a +5 min seek 1.4–3.2 s, and the spread from run to run (seconds) hides anything a memory change could do (a few hundred ms). So a change that could touch speed is timed with the stream **served from the same machine**: the same file, the same HTTP and range requests, and mpv's own cache file, but no internet:
+
+```bash
+# Once: the first 28 minutes of the 4K Endgame stream (a stream copy, ~4.2 GB):
+ffmpeg -i '<its 2160p URL>' -map 0:v:0 -map 0:a:0 -c copy -t 1680 -movflags +faststart build/memory/local/endgame-4k.mp4
+tool/serve_video.py build/memory/local/endgame-4k.mp4 &     # http://127.0.0.1:8765/, byte ranges; --mbps N for a steady cap
+fvm flutter drive --profile -d linux --driver=test_driver/memory_driver.dart --target=integration_test/memory_test.dart \
+  --dart-define=MEMORY_SCENARIO=perf --dart-define=MEMORY_STREAM=http://127.0.0.1:8765/endgame-4k.mp4
+```
+
+`MEMORY_STREAM` plays that URL as the title's only (4K) stream, and the player's other lookups (details, subtitles, seek previews) answer at once, since it waits for them before opening. The report's header says `local stream`. On the laptop, start then takes 542–577 ms, against ~3,700 over the CDN that night, and +5 min 104–210 ms, against ~2,300. Memory runs (`cycle`, `long`) can stay on the CDN, since the network doesn't change what is kept. A seek's time is still read every 50 ms, so 105 against 155 ms is one reading, not a difference.
+
+**On a phone, tablet or TV, put the film on the device** *(2026-12-28)*: through `adb reverse` over Wi-Fi the link can be slower than the film (the tablet: 3–5 MB/s), and then it's the Wi-Fi that's measured. 9 minutes are enough when the test starts at minute 1:
+
+```bash
+ffmpeg -i build/memory/local/endgame-4k.mp4 -c copy -t 540 -movflags +faststart build/memory/local/endgame-9.mp4   # 1.3 GB
+adb push build/memory/local/endgame-9.mp4 /data/local/tmp/endgame-4k.mp4   # USB: under a minute; delete it after
+#   --dart-define=MEMORY_SCENARIO=perf --dart-define=MEMORY_STREAM=file:///data/local/tmp/endgame-4k.mp4 --dart-define=MEMORY_START=1
+```
+
+### 4.5 In the field
+`logEvent('memory', …)` with RSS when the player opens and 30 s after it closes, so the Activity log (Settings → Help) shows the pattern on a user's device. Twice per video, not every second.
+
+## 5. Milestones
+
+Each milestone ends with its numbers written here, and the plan corrected if a suspect turns out wrong.
+
+### M0: Measuring tools
+- [x] `integration_test/memory_test.dart`: the cycle test (§4.1), with the browse (§4.2) and long-play (§4.3) scenarios selectable by `--dart-define` (`MEMORY_SCENARIO`, `CYCLES`, `PLAY_SECONDS`, `LONG_MINUTES`, `IDLE_MINUTES`, `MEMORY_QUALITY`). Phone and TV UIs, as the device has it *(2026-11-25)*
+- [x] The driver (`test_driver/memory_driver.dart`) writes each run's JSON to `build/memory/<device>-<ui>-<scenario>.json` and prints its table *(2026-11-25)*
+- [x] A small summary script (`tool/memory_report.dart`): every sample, the peak, and PASS/FAIL against T1–T4 *(2026-11-25)*
+- [x] Memory lines in the event log (§4.5): `MemoryLog` in `lib/core/diagnostics/memory.dart`, called by `PlayerController` when it opens, after 60 s of playback, when it closes, and 30 s later (that timer only once `startDiagnostics` ran, so no test is left with one) *(2026-11-25)*
+- [x] AGENTS.md Commands: how to run it on Linux, the phone and the TV *(2026-11-25)*
+
+*What the tools read (`readMemory`):* RSS and its peak (every platform); anonymous and file-backed parts (`/proc/self/smaps_rollup`, Linux and Android; what's left of RSS is shared memory, such as GPU buffers); on Windows the private working set as `anon` and private bytes as `priv` (2026-12-02); the Dart heap, reserved heap and external memory (the app's own VM service, profile and debug builds, after a forced GC on the "closed" samples); the image cache; live mpv players; on Android `Debug.MemoryInfo` (Java heap, native, graphics, total PSS) through MainActivity's `memoryStats`.
+
+*Smoke run (2026-11-25, this PC, EndeavourOS, NVIDIA, 2 cycles of 15 s):* start 570 MB, playing 1140 and 1165, closed 783 and 788. So +213 MB stays after the first close (T1 fails), and the second video added only +5 (T2 passes). Only a hint: M1 runs the full 10 cycles.
+
+### M1: Investigation (every platform, every suspect)
+Linux (this PC, and the Omarchy laptop):
+- [x] Cycle test: before, playing, after each close (T1, T2). This PC *(2026-11-25)*, the Omarchy laptop *(2026-11-26, finding 9)*
+- [x] Is the after-close memory the allocator? `malloc_trim(0)` experiment (§4.4): **mostly yes**, plus a small real leak *(2026-11-25)*
+- [x] Find the two native growths with heaptrack (below): **no leak per video; the idle jump is NVIDIA's GL driver** *(2026-11-26)*
+- [x] The idle jump on other GPUs: **none on the laptop's Intel GPU** (finding 9) *(2026-11-26)*. Optional: whether a driver setting stops it on NVIDIA (`__GL_THREADED_OPTIMIZATIONS=0`)
+- [x] What trimming leaves above start (`/proc/<pid>/smaps` by mapping): **mostly malloc's, split over its arenas**; capping them at 2 keeps it flat *(2026-11-26)*
+- [x] How much of the 4K peak is the 192 MB buffer? Run at 64 MB and compare: **~300 MB**, as media_kit uses it twice (finding 8) *(2026-11-26)*
+- [x] Browse test (T3): the image cache levels off at its cap, 100 MB; something else jumps at idle (below) *(2026-11-25)*
+- [x] Long-play test (T4): levels off *(2026-11-25)*
+
+*Findings so far (2026-11-25, this PC: EndeavourOS, NVIDIA, the test build, 4K Endgame).* Runs: `build/memory/endeavouros-desktop-*-run1.json` (10 cycles, browse, long) and `*-trim.json` (6 cycles and browse, with `MEMORY_TRIM=true`). The test's RSS starts about 300 MB above the real app's (§6), so compare rows, not the system monitor.
+
+1. **Closing doesn't give memory back (T1 and T2 fail).** Start 556 MB, 1,300–1,750 playing, 979 after the 1st close (+423), climbing to a plateau of ~1,155 from the 6th close to the 10th. File-backed memory goes back (516 playing, 378 closed, 337 at start: the +41 is libmpv and FFmpeg's code staying loaded). The Dart heap is ~53 MB after every close and no player stays alive: **nothing is kept on the Dart side.**
+2. **Most of it is glibc keeping freed memory (§3.1, confirmed).** glibc's own count (`mallinfo2`): native code holds 476 MB while playing and 63 MB after the close, but glibc keeps **450–800 MB of freed memory** for reuse. `malloc_trim(0)` gives back 240–300 MB of RSS in 2 s: after the first video, 939 → 642 MB, +78 over start. **This justifies the M2 `malloc_trim` fix.** Trimming doesn't return all of it: freed space split into small pieces between live allocations can't be handed back.
+3. **No leak per video (heaptrack).** glibc's in-use count after each close looked like a leak: 63, 66, 68, 78, 89, 99 MB (start 55). heaptrack says no. It recorded every native allocation in a 2-cycle and a 6-cycle run (`heaptrack_print -l -d`, the app stopped in the same closed state). After 6 videos the app held **8 MB less** than after 2, and nothing from libmpv, FFmpeg or media_kit was in the difference. What moved: Flutter's engine (−17 MB) and NVIDIA's driver (±3 MB), caches that rise and fall, and Wayland's event queue (+4 MB). media_kit's texture and GL objects are freed (§3.1, ruled out).
+4. **Browsing: images level off at the cache's cap.** 100 MB, ~190 images, from the first genre page on: Flutter's default cap works, the climb in §1.1 isn't the image cache past its limit.
+5. **But on idle Home, native memory jumps +100 MB, at the same moment in both runs** (about 10½ min after the app started, 7 min into the idle, then +20–40 again 3 min later). glibc's in-use count rises 74 → 173 MB: real allocations, not kept memory, and trimming doesn't return them. The Dart heap and the image cache don't change. Idle Home isn't still: its hero carousel moves on every 10 s (`home_hero.dart`). **heaptrack: it's NVIDIA's GL driver.** Comparing 10 idle minutes with 5: 107 of the 113 MB more comes from one of the driver's own threads (`libnvidia-eglcore.so`, every frame of the stack inside the driver, from the thread's start), in 1,597 allocations. No app, Flutter or mpv code is on that stack. So it's NVIDIA-only, not ours to fix in the app; the laptop's run says whether other GPUs do anything like it.
+6. **What trimming leaves is mostly glibc's too, split over its arenas.** `/proc/<pid>/smaps` at each sample of 3 trimmed cycles (snapshots from outside the app, sorted by mapping):
+
+   | MB, smaps | start | playing #1 | trimmed #3 |
+   |---|---|---|---|
+   | glibc's per-thread arenas | 20 | 389 | 118 |
+   | glibc's main heap | 36 | 90 | 69 |
+   | GPU memory mapped in (`/dev/nvidiactl`) | 55 | 184 | 53 |
+   | libraries (NVIDIA, mpv and FFmpeg, the rest) | 262 | 306 | 298 |
+   | Dart heap | 55 | 56 | 54 |
+   | threads | 30 | 50 | 27 |
+
+   About 130 MB stays in glibc's arenas, which trimming can't return: a few live allocations are spread over them. glibc gives busy threads their own arena (up to 8 per core), and mpv has many threads. The GPU memory goes back, no thread is left behind, and +36 MB is library code loaded once. **With `MALLOC_ARENA_MAX=2`**, after trimming: 623, 639, 629 MB (test's RSS) against 672, 696, 725 by default, so ~100 MB less and flat instead of creeping. Peak while playing barely changes (1,286–1,376 against 1,294–1,406). Without the trim, closing is the same either way (~925): the fix needs both. Unmeasured: whether fewer arenas cost playback smoothness (mpv's threads share the allocator's locks).
+7. **4K playback levels off (T4, in spirit).** 1,550 MB by 2 minutes, a step up after each seek (mpv keeps the seeked-from range in its cache), flat over the last 5 minutes (1,705 → 1,700). T4 now measures the last 5 minutes (§2): +20 MB, just over, and all of it the step after the minute-15 seek (1,685 → 1,705), then flat for 4½ minutes (1,705 → 1,700). The test now seeks at minutes 5, 10 and 14, so the last 5 minutes have no seek in them. The quality switch dropped to 919 for the moment the old player was gone, then back up within 90 s.
+8. **The buffer is about 300 MB of the 4K peak, because media_kit uses it twice.** `PlayerConfiguration.bufferSize` sets both mpv's read-ahead (`demuxer-max-bytes`) and its back buffer, what has already played, kept for seeking back (`demuxer-max-back-bytes`; media_kit 1.2.6, `real.dart`). So 192 MB is up to 384 MB, and `cache-on-disk` doesn't keep it out of RAM. 10 minutes of 4K at 64 MB (`*-long-buf64.json`) against 192 (`*-long-run1.json`): 1,227–1,282 MB playing in minutes 2–7 against 1,507–1,566 (−300), and 974 after closing against 1,149. Neither run logged a stall, but 64 MB is only ~15–25 s of 4K read-ahead. So for M2: keep the read-ahead, shrink the back buffer.
+
+9. **The Omarchy laptop (Intel UHD, Raptor Lake; the test app built here and run over SSH; `build/memory/omarchy-desktop-*-trim.json`) shows the same, smaller.** Start 327 MB, 721–896 playing 4K (the ~850 in §1), ~690 after each close, and **~420 after trimming** (+93 over start): trimming gives back ~270 MB. Native memory in use returns to ~85 MB after every close (74 at start): no leak. glibc's kept memory grows every video, to 1.5 GB of address space by the 6th (mostly not resident): it spreads over more and more, which is what the arena cap stops. **Idle Home is flat** (377–388 MB for 10 minutes): no jump on Intel, so finding 5 is NVIDIA's alone. Browsing levels off with the image cache at its 100 MB cap.
+10. **A measuring artifact, fixed (2026-11-26).** The samples that force a GC ("closed", the last idle one) read RSS after asking the VM for its allocation profile, which costs it 30–40 MB for a moment: their Dart heap reads 52–56 MB against 24–26 two seconds later. So every "closed" figure above is ~30 MB high, and the laptop's T3 "+44 MB, FAIL" is only that (without it: 377 → 384, a pass). The test now reads the process first.
+
+
+*The phone (2026-11-26, OnePlus CPH2423, Android 15, ExoPlayer; `build/memory/oneplus-cph2423-*`: `-cycle-run1` 10 cycles, `-browse-run1`, `-long-run1`, `-cycle-gc` 4 cycles with `MEMORY_TRIM=true`).* Sizes are `Debug.MemoryInfo` (PSS) unless RSS is said.
+
+11. **Closing the player gives nothing back until Java collects its garbage, and then it all comes back.** PSS 250 at start, 483 playing, 495 after closing; across 10 videos it levels at ~575 from the 5th (no leak). The **Java heap** stays at ~165 MB after closing (12 at start): ExoPlayer's 4K buffer (its default is 128 MB for video), let go but not yet collected. ART collects when the app allocates, and after closing the app hardly allocates Java objects. **One collection (`collectGarbage`, test only) takes the Java heap back to 12 MB:** PSS 491 → 350, and RSS 667 → 525. So nothing is held; it just waits. What's left above start after that grows ~16 MB a video for 4 videos (350, 377, 386, 398): graphics (60 → 170) and the image cache (12 → 58 MB, the player pages' artwork), which level off by the 5th video.
+12. **Browsing: flat (T3 passes, +1 MB), but graphics memory is 2.6× the image cache.** The cache fills to its 100 MB cap by the first genre page and graphics goes 63 → 328 MB, then stays there for 10 idle minutes. On the phone a decoded image lives in GPU memory, and costs more there than the cache counts. So the image cache's cap is the biggest lever for the phone's browsing memory (M2, against P4 and P5).
+13. **4K playback is bounded (T4 passes, +9 MB in the last 5 minutes).** PSS 459–527 MB playing: the Java heap saw-tooths 164–204 (the buffer filling and being collected) and native and graphics stay flat (66–74, 108). Much smaller than mpv's: ExoPlayer decodes in hardware into the texture, with no copy back.
+
+
+*The Dart side (2026-11-26, this PC).*
+
+14. **The Dart heap keeps nothing (§3.4, ruled out).** Each run's report now lists the classes that grew most from start to end, after a GC (VM service `getAllocationProfile`). After 5 videos the biggest is 154 KB of strings, then lists, records and semantics nodes: under 1 MB in all, the widgets of the screen on show. Likewise after the download.
+15. **Nothing outlives its screen, and the buffers are capped (code read).** Every `.family` provider is `autoDispose`; paged lists stay 5 minutes after nothing shows them (`PagedMediaNotifier.keepFor`), by design, so going back doesn't reload. Every subscription, timer and listener is cancelled by its owner (both engines, `PlayerController`, `HomeHero`, audio focus, the TV screens); the few never cancelled belong to things that live as long as the app (the router, the downloader's updates). `EventLog` keeps 2,000 entries of at most 4,000 characters, and at most 20,000 lines waiting for the disk (a few MB with real lines). The downloads' per-task maps are emptied when a task is forgotten. There is no in-memory API cache.
+16. **A long download costs ~40–50 MB while it runs, and keeps about that.** The 3.3 GB 1080p file (`*-download.json`) took 2 min 7 s: RSS 498 at start, 533–548 downloading, 546–581 over the next 7 idle minutes, 575 after deleting it. Native (glibc's in-use 47 → 70–77), not Dart (heap ~30 MB, external ≤ 7 MB while downloading). Small, and the M2 trim covers it. *A first run (`*-download-run1.json`) climbed +150 MB because the download restarted three times: the test gave the downloader a relative folder, which it reads from `/`, so every finishing copy failed and the retry started over from 0. Fixed in the test; the library behaviour behind it is in DOWNLOADS.md §3.7.*
+
+*Desktop T1 on a release build (2026-11-30, this PC).*
+
+22. **Desktop T1 passes: +17 MB anonymous over start after the first close, in a release build** (`*-cycle4-release`, 4 videos of 20 s; RSS +58), and **T2 too: +15 MB from the 1st close to the 4th** (405, 434, 436, 420 MB; the first videos climb, then it levels off). What a profile build read instead (`*-cycle`, the same day, with `/proc/<pid>/smaps` snapshots at each sample): +64 MB anonymous, split +40 glibc's main heap (native allocations still held and fragments trimming can't return, the image cache's +11 among them), **+17 the Dart VM's profiler buffer** (`[anon:dart-profiler]`, profile builds only), +5 the Dart heap, +5 glibc's other arena, +4 the rest; and +19 MB of library code loaded once. So nothing to fix: the gap was the test's build mode. Fix 1's trim gives back 41–63 MB 10 s after each close.
+
+*After #8 (2026-11-26, this PC, the cache in a real folder).*
+
+17. **#8 took mpv's buffer out of RAM, so finding 8 was the cache file failing to open.** glibc's in-use count while playing 4K is ~255 MB now, against ~485 before #8: the packets go to mpv's cache file. RSS playing: 1,080–1,385 MB (`*-cycle-after8`, `*-long-after8`), against 1,300–1,750; after the first close +224 MB over start, against +423. It's the same with the folder in `/tmp` (`*-perf-tmpcache`): the file helps, not the disk. The trim after closing (fix 1) now finds little to give back: 31–36 MB in 9 ms, logged by the app; the test's own trim 30 s later gives 0 more. What stays after closing (start → closed #1, one run): anonymous +88 to +145 MB, of which glibc's in-use count is only +16 (the rest is mostly its arenas, which trimming can't return: fix 4), file-backed +54 (libmpv and FFmpeg's code), the image cache +11. **Over 20 minutes of 4K it still climbs** (1,128 → 1,385, T4 +50 MB in the last 5 minutes): each seek steps it up and nothing comes down. The buffer is in the file now, so the steps are glibc's: its in-use count 266 → 351 MB and its free memory 65 → 267.
+
+Android phone (ExoPlayer):
+- [x] Cycle test, with Java, native and graphics per step (`Debug.MemoryInfo`): closing gives nothing back until Java collects its garbage (finding 11) *(2026-11-26)*
+- [x] Browse test: T3 passes; graphics memory is ~2.6× the image cache (finding 12) *(2026-11-26)*
+- [x] Long-play test: T4 passes (finding 13) *(2026-11-26)*
+
+TV (TCL, ExoPlayer, Skia):
+- [x] Cycle test, with `dumpsys meminfo`: **T1 and T2 pass** (finding 18) *(2026-11-29)*
+- [x] Browse test, with the 150/250 MB image cache, and again with Flutter's default, to compare: **T3 passes; 100 MB holds ~150–190 MB less RSS than 150, at no measured cost** (findings 19, 20) *(2026-11-29)*
+- [x] Long-play test: **T4 passes, −4 MB** (finding 21) *(2026-11-29)*
+
+*The TV (2026-11-29, TCL Smart TV Pro, MediaTek, Android 14, 32-bit, 2.4 GB; 1920×1080 at 2×, so its cap is 150 MB; ExoPlayer, Skia; `build/memory/tcl-smart-tv-pro-*`).* The first run (`*--phoneui-perf-cdn`) drew the **phone UI**: the test never asked Android whether it's a TV (`initPlatformInfo`, which `main` calls). Fixed; every run after it is the TV UI. On this TV `Debug.MemoryInfo` reports graphics as 0 (Skia), so RSS, which counts the GPU buffers mapped in, is the number to watch; PSS divides them with the system and reads ~4× lower. `tool/tv_keep_awake.sh` kept it awake unattended (no screen-off, sleep, 4 h inactivity timer or screensaver; a watchdog wakes it and reconnects adb; `off` restores the TV's settings).
+
+18. **Closing gives memory back on the TV (T1 +29 MB, T2 −2 MB over 3 videos; `*-tv-cycle-run1`).** RSS 355 at start, 520–537 playing 4K, 380–384 after each close; PSS 145, 288–306, 148–151. The Java heap is back to 9 MB after every close (147–164 playing): fix 2's collection works here too. 4K plays in ~170 MB over start, against the 613 MB in all TV.md §9 measured.
+19. **The image cache is the TV's biggest lever: each MB of it costs ~3–4 MB of RSS** (decoded images plus their GPU copies, mapped in). The `images` scenario (new: a warm-up, then the caps in turn in one install, each round Home down and up, a genre grid held Down and Up, a title and back; `*-tv-images-150v100`), rounds 2–4 (round 1 followed the warm-up's grid, so Home started evicted): after browsing, RSS 791 MB at 150 against 606–649 at 100, and lowering the cap 150 → 100 took RSS 791 → 621 within 5 s. **No cost measured at 100:** Home decoded 151 images again at 150 and 152–159 at 100, 1.0% of its frames over budget against 1.1–1.2, and the return from a title to its grid took 452–454 ms both ways with nothing decoded again (P5). The genre grid misses either way (1,062 decodes at 150, 1,140–1,275 at 100): held Down and back Up, its posters outgrow both caps. *Seen on the way:* that grid's UI thread is over budget with either cap (p90 21–23.5 ms, 21–45% of frames over 16.7 ms): a TV performance issue of its own, not memory's.
+20. **Browsing levels off (T3 passes, −14 MB over the last 5 idle minutes; `*-tv-browse-run1`), but holding a key through a grid piles up image loads: the session's highest RSS, 1,016 MB of 2.4 GB.** RSS 346 at start, 523 after Home three times (cache 98 MB), 627 → 731 over the three genre grids, **1,016 after the 10 titles**, then 718–744 idle and flat (cache at its 150 MB cap). Flutter counts an image as live from the moment its load starts: 662, 953, then 1,252 live after each grid held Down 120 rows, 1,180 after the titles, then 811, 511, 35, 29 over the first 90 idle seconds. So every poster a held key passes starts a load (download and decode), nothing cancels it once the card has scrolled away, and they finish one by one. On a TV with 1.5–2 GB that peak is what gets an app killed. Not the cap's to fix: see M2 item 7.
+21. **20 minutes of 4K are bounded (T4 passes, −4 MB in the last 5 minutes; `*-tv-long-run1`).** RSS 345 at start, 532–586 playing (476 for the moment of the quality switch), at most 595; the Java heap saw-tooths 146–193 MB (ExoPlayer's buffer), native and the image cache flat. No stall in 20 minutes over the CDN (P3). Closing gave back 181 MB in 143 ms (fix 2), to 400 MB.
+
+Windows (mpv), if a machine is available (*owner, 2026-11-29: later, when there is one*):
+- [x] Cycle test, with browse and long too: **every target passes with no Windows fix** (findings 23–25) *(2026-12-02)*
+
+*Windows (2026-12-02, the owner's PC: Windows 11 Pro 25H2, Ryzen 5 9600X, RTX 5070; release builds of `v2.0.0-101-g0b3f3d0`, run by themselves as §4.1 says, live API and CDN; `build/memory/m3/windows-{cycle,browse,long}.json`).* The test window sat on the left monitor while the owner used the main one.
+
+23. **Windows gives a closed video's memory back by itself.** Cycle, 10 × 60 s of 4K: RSS 160 MB at start, 611–632 playing, 211–230 after each close; the private working set 103 at start, 521–543 playing, 122–140 closed; private bytes 260, 855–875, 310–337. So **T1 +19 MB** (private working set; RSS +51, private bytes +50) and **T2 +11 MB** from the 1st close to the 10th (RSS +12, private bytes +14). Nothing like Linux's freed-but-kept memory (finding 2): Windows' heap hands back what mpv and FFmpeg free, likely because their big blocks (decoded frames, packets) come straight from `VirtualAlloc` and go back on free, so fixes 1 and 4 have no Windows counterpart to need. 4K also uses about half of Linux's RAM here (~620 MB against 1,080–1,385 on the Linux PC, finding 17), with mpv's cache in its file (#8). No frame dropped or late, no stall, no player left alive.
+24. **Browsing levels off (T3 +5 MB), and no idle jump.** RSS 165 at start, 174–177 after Home three times, 204–222 over the three genre grids (the image cache at its 100 MB cap), 185–199 over 10 idle minutes; the highest 270. NVIDIA's ~100 MB driver allocation 10½ minutes in (finding 5) doesn't happen on Windows: it's the Linux driver's.
+25. **20 minutes of 4K are bounded (T4 −1 MB in the last 5 minutes).** RSS 615–639 for the first 7½ minutes, then each seek steps it up a little (649 at 8 min, 661 at 10½), flat at 658–663 to the end; the highest 670. Closing gave back to 231 MB (private working set 142). No stall in 20 minutes over the CDN (P3). mpv dropped 3 frames once, around minute 9 (`frame-drop-count`; none in the decoder, none late), while the owner used the other monitor; the cycle run's 10 minutes of 4K dropped none.
+
+Dart side, on any platform:
+- [x] What grew in the Dart heap, by class, from start to the end of a run (every run's report now lists it): **under 1 MB** (finding 14) *(2026-11-26)*
+- [x] Providers, listeners and timers that outlive their screen (§3.4): **none** (finding 15) *(2026-11-26)*
+- [x] EventLog and other buffers are capped: **yes** (finding 15) *(2026-11-26)*
+- [x] A long download: memory over 10 minutes (§3.5): ~40–50 MB, and an edge case for DOWNLOADS.md §3.7 (finding 16) *(2026-11-26)*
+
+Close the milestone:
+- [x] Write the findings into §3 (confirmed or ruled out) and the targets into §2 *(2026-11-30)*
+- [x] Decide which of the M2 items to do, and add any new ones: the owner's decisions, §2.0 *(2026-11-29)*
+
+### M2: Fixes (only those M1 justifies, each checked against §2.1)
+- [x] **The performance baseline first**, before any change, on this PC, the laptop, the phone and the TV: P1–P5 (§2.1). Measured by the memory test's `perf` scenario (`PlayerEngine.frameStats`, stall watch, timed open, seeks and return) and the perf tests. This PC, the laptop and the phone done *(2026-11-26)*; the TV *(2026-11-29, without the internet; `tool/tv_cadence.sh` not run, as no TV fix so far touches the player)*
+
+  *The baseline (before M2; medians of 3 rounds; 4K Endgame; times in ms):*
+
+  | Device | start | seek −10 s | −30 s | +10 s | +5 min | return | dropped / late frames | stalls |
+  |---|---|---|---|---|---|---|---|---|
+  | This PC (NVIDIA) | 1,341 | 105 | 574 | 475 | 520 | 101 | 0 / 0 | 0 |
+  | Omarchy laptop (Intel) | 1,820 | 157 | 368 | 416 | 585 | 102 | 0 / 0 | 0 |
+  | Phone (CPH2423, ExoPlayer) | 3,847 | 1,081 | 2,007 | 1,491 | 1,344 | 100 | – | 0 |
+  | This PC, after #8 (afternoon) | 3,026 | 109 | 579 | 470 | 1,680 | 101 | 0 / 0 | 0 |
+  | This PC, local stream (§4.4a; 2026-11-27, uncapped) | 428 | 155 | 576 | 473 | 313 | 101 | 0 / 0 | 0 |
+  | Omarchy laptop, local stream (the same) | 557 | 158 | 338 | 288 | 158 | 101 | 0 / 0 | 0 |
+  | TV (TCL), over the CDN, **phone UI** (2026-11-29; network-bound, a reference only) | 7,330 | 2,005 | 2,751 | 2,730 | 2,087 | 102 | – | 0 |
+  | TV, local stream through `adb reverse`, TV UI (2026-11-29) | 5,096 | 1,460 | 3,392 | 2,319 | 4,090 | 110 | – | 0 |
+
+  *The TV over the CDN* (`*--phoneui-perf-cdn`): start 7.0–11.0 s and the seeks ~2–2.8 s, on the phone UI (finding 18's note): a reference only. What the network doesn't touch holds: no stalls, the return 101–103 ms, the raster thread p90 11.8–16.8 ms over 4K.
+
+  *The TV without the internet* (`*-tv-perf-local-adb`, the TV UI): the 4K file from this PC through `adb reverse tcp:8765 tcp:8765` over the TV's Wi-Fi (`MEMORY_STREAM=http://127.0.0.1:8765/endgame-4k.mp4`; 200 MB in 7.9 s, ~200 Mbit/s, 10× the stream's ~20). This PC's firewall blocks a direct LAN connection (to open it until the next reboot: `sudo firewall-cmd --zone=public --add-port=8765/tcp`, then `--host 0.0.0.0` and the PC's address). Profile builds allow plain http for this (`android/app/src/profile/AndroidManifest.xml`); release builds don't. Rounds: start 7,168, 5,096, 4,669 ms; −10 s 1,392–1,680; −30 s 3,385–3,862; +10 s 320–2,434; +5 min 4,085–4,842; return 110–112; raster p90 11.5–18.6 ms (0.9–42% of frames over 16.7 ms: the test binding redraws every frame, TV.md §9); no stalls. **So on the TV, start and the far seeks are the device, not the network:** without the internet they are no faster than over the CDN, and −30 s and +5 min miss PLAYER.md §1's 2 s. Likely the MediaTek decoder opening 4K and ExoPlayer's exact seeks decoding from the keyframe before; a player question (PLAYER.md), not memory's. A TV fix that could touch start or seeks is compared with and without it in one install on this local stream, as on desktop.
+
+  *This PC after #8:* start and the +5 min seek are slower, but **mostly the network**, not #8: alternating the old RAM cache (`cache-on-disk=no`) with the cache file the same afternoon, twice each (`*-perf-ramcache1,2`, `*-perf-filecache1,2`), start took 2,067–3,620 ms with RAM (mean 2,715) and 2,680–3,850 with the file (mean 3,332), and +5 min 1,301–2,564 against 1,100–2,615. So the file may cost ~600 ms at start, inside today's noise; the −10 s seek was ~150 ms in 4 of 6 file rounds (104–110 with RAM), within the morning's 105–161. Neither dropped a frame or stalled. **To settle: the same alternation on a quiet connection** (a morning, as the first baseline). Until then compare each fix against runs taken alongside it, alternating with and without it, as fix 1 did.
+
+  *start*: opening to playing. *Seeks*: until it plays from the new place (only −10 s is near-instant: the others are mpv decoding from a keyframe, so the back buffer matters for −10 s most). *return*: closing until the page's images are drawn; 100 ms is the measurement's floor, so nothing was re-decoded. Runs: `build/memory/*-perf.json`.
+
+  *UI frame times, this PC* (`player_perf_test`, `build/memory/baseline-pc-player_perf.json`; UI thread, raster thread, ms):
+
+  | Scene | UI p90 / p99 | raster avg / p90 / p99 | raster over 8.3 ms |
+  |---|---|---|---|
+  | 4K, controls up | 0.12 / 0.49 | 7.8 / 34.8 / 36.2 | 21.8% |
+  | controls fading | 0.13 / 1.43 | 7.7 / 34.7 / 37.7 | 22.6% |
+  | scrubbing with previews | 0.53 / 1.42 | 11.4 / 34.6 / 35.1 | 36.9% |
+  | quality menu | 0.33 / 1.60 | 6.2 / 32.9 / 36.2 | 17.3% |
+
+  The raster thread's p90 of ~34 ms over 4K is today's state on this PC (NVIDIA): a fix must not raise it. `scroll_perf_test` runs on the phone only (its layout).
+
+  *UI frame times, the phone* (`player_perf_test` and `scroll_perf_test`, `build/memory/baseline-phone-*.json`; 120 Hz, 8.3 ms budget):
+
+  | Scene | UI p90 / p99 | raster p90 / p99 | over budget (UI, raster) |
+  |---|---|---|---|
+  | 4K, controls up | 0.80 / 2.58 | 5.36 / 7.22 | 0.3%, 0.3% |
+  | controls fading | 1.98 / 5.03 | 5.30 / 7.42 | 0%, 0.2% |
+  | scrubbing with previews | 0.76 / 0.97 | 3.89 / 4.53 | 0%, 0% |
+  | quality menu | 1.88 / 7.23 | 4.88 / 6.60 | 0.6%, 0.1% |
+  | Home scrolling | 2.68 / 8.95 | 4.97 / 6.99 | 2.0%, 0.4% |
+  | a grid flung deep | 2.08 / 4.65 | 5.34 / 6.65 | 0.1%, 0.1% |
+  | a title opened and closed | 1.28 / 9.03 | 5.05 / 6.79 | 1.3%, 0.3% |
+
+  *The phone's video itself (P1):* video_player doesn't report ExoPlayer's dropped frames, and this phone's Android records no freeze or judder metrics for a decoder session (`dumpsys media.metrics` has only the basics: 24 fps, one flush per seek). `tool/tv_cadence.sh` doesn't help in the test build, which draws every frame. So on the phone P1 is the stall count (0), the frame times above, and the owner's eye, as in PLAYER.md §13. The phone's seeks are slower than desktop's (ExoPlayer re-buffers from the new place): −30 s at ~2 s is right at PLAYER.md §1's target.
+- [x] Leaks found in M1, each fixed: **none found** (findings 3, 11, 14) *(2026-11-26)*
+
+**The fixes, one at a time, lowest risk first** (owner's go-ahead, 2026-11-26). Each one: make the change, re-run its memory scenario and the `perf` scenario and perf tests on the devices it touches, compare with the baseline above, and keep it only if no P1–P5 number got worse beyond the run-to-run noise (§2.1). Write the before and after into its box.
+1. - [x] *(2026-11-30: and a second trim 15 s after the first, M3's laptop T2 +31 → +6 MB)* **Linux: `malloc_trim(0)` after the player closes** (FFI in `media_kit_engine.dart`, off the UI thread, e.g. `Isolate.run`; never while a video plays). Expected: closing gives back ~250 MB (findings 2, 9). Check: `cycle` with T1/T2, `perf`. *Done, kept (2026-11-26, this PC):* `NativeHeap` (now `FreedMemory`, `lib/core/platform/freed_memory.dart`, fix 2) trims in a background isolate **10 s after the last player is disposed**, since media_kit destroys mpv only 5 s after `dispose()`; a new player cancels it. **It gives back 31–36 MB in 9 ms**, not ~250: #8 already moved the buffer out of the heap (finding 17). T1: +161 to +211 MB over start in three short runs (`*-cycle-fix1`), against +224 without. Performance, alternating with and without it (`*-perf-fix1-1,2`, `*-perf-nofix1-1,2`; medians, ms): start 3,010 and 3,147 against 3,055 and 3,207; −10 s 104 and 154 against 107 and 108 (154 shows up without it too: the baseline note above); −30 s 578, 578 against 572, 579; +10 s 469, 474 against 475, 519; +5 min 1,839, 1,414 against 1,936, 1,939; 0 dropped, late or stalled. No cost, so it stays. To re-check on the laptop, where trimming gave back more (finding 9)
+2. - [x] **Android: one Java garbage collection after the player closes** (a background thread in `MainActivity`, never during playback; the test-only `collectGarbage` shows it frees the ~150 MB ExoPlayer's buffer leaves, finding 11). Check: the phone's `cycle`, `perf` (P2, P5), `player_perf_test`. *Done, kept (2026-11-26, the phone):* fix 1's helper is now `FreedMemory` (`lib/core/platform/freed_memory.dart`) for both: it counts the player engines from the moment one is made (the screen makes it before fetching what to play), and 10 s after the last one that played closes, it trims on Linux or asks `MainActivity.collectGarbage` (now on a thread of its own) on Android; a new engine cancels a give-back still waiting. **Each close gives back 120–180 MB in 60–215 ms**, and the Java heap goes back to 12 MB every time. 4 cycles (`*-cycle-fix2`): RSS start 409, closed 499, 523, 541, 564 (T1 +90, was ~+250); PSS 320–384 after closing, against ~495. Performance, one install with the give-back off and on in turn (`MEMORY_AB=give_back`, 6 rounds, `*-perf-ab2`; medians off / on, ms): start 5,407 / 5,211, −10 s 2,102 / 2,430, −30 s 2,780 / 2,623, +10 s 2,888 / 2,784, +5 min 2,485 / 2,667, return 101 / 101; no stalls. All slower than the morning's baseline on both sides: the network. Frame times (`player_perf_test`, `build/memory/fix2-phone-player_perf.json`) the same as the baseline within noise: UI p90 0.79–1.86 ms, raster p90 4.3–5.3, at most 1% of frames over budget. *Seen on the way:* (1) a first version cancelled only when the next engine opened a file, so one give-back ran 200 ms into the next video's open; counting engines from their creation fixed it. (2) Two runs had a slow return in round 1 (798, 290 ms); not repeated in six rounds of the one-install run (101 with it off and on), and the give-back starts 10 s after the return anyway. (3) In `perf` the next video opens 10 s after each close, just as the give-back is due, so it mostly gets cancelled there: it's `cycle` (30 s) that shows what it gives back
+3. - [x] **Closed (owner, 2026-11-29): not needed anywhere.** Phones and TVs keep ExoPlayer's buffer: every target passes there (findings 11, 13, 18, 21) and a smaller one risks stalls (§2.0, 4). **Desktop: a smaller back buffer.** *Moot on desktop since #8 (finding 17): the back buffer is in mpv's cache file now, not RAM. Still to decide for phones and TVs, where the cache stays in RAM.* Keep the 192 MB read-ahead (`bufferSize`) and set `demuxer-max-back-bytes` on its own to ~32 MB, after media_kit sets it (finding 8). The −10 s seek must stay ~100–160 ms (only it uses the back buffer). Expected: ~250 MB less while playing 4K. Then decide the same for phones and TVs (64 MB). Check: `long`, `perf`, `player_perf_test`
+4. - [x] **Linux: cap glibc at 2 arenas** (*now desktop's main lever: after #8 and the trim, most of what stays after closing, and the 20-minute climb, is in glibc's arenas, finding 17*) (`mallopt(M_ARENA_MAX, 2)` at start via FFI, or `MALLOC_ARENA_MAX=2` in AppRun). The riskiest for playback: mpv's threads share the allocator's locks. Expected: ~100 MB less after closing, and flat across videos (finding 6). Check hardest: `perf` (dropped, late, stalls), `player_perf_test`, `long`. *Done, kept (2026-11-26, this PC):* `linux/runner/main.cc` calls `mallopt(M_ARENA_MAX, 2)` before Flutter starts a thread, so every Linux build has it (development, the AppImage); `MALLOC_ARENA_MAX` in the environment wins, which is how the same build ran uncapped (`=96`, glibc's default on 12 threads) to compare, and every report now says which (`glibc arenas` in its header). Runs alternated capped / uncapped (`*-fix4-cap`, `*-fix4-nocap`): **cycle, 4 videos:** after closing 625, 641, 614, 614 MB against 715, 771, 801, 865 (start 486 / 514): T1 +139 against +201, **T2 −11 MB (pass)** against +150; the trim after closing gives back 42–66 MB with the cap. **long, 20 min of 4K, capped:** peak 1,220 MB (1,392 uncapped this afternoon), **T4 +9 MB in the last 5 minutes (pass)**, against +50. **Playback:** 0 dropped, 0 late, 0 stalls either way; seeks the same (perf medians capped / uncapped: −10 s 104 / 113, −30 s 572 / 577, +10 s 471 / 473, +5 min 1,466 / 1,408); start, 10 rounds each, two runs a side (`starts` scenario, `*-starts-fix4-*`): medians 3,171 and 3,311 capped, 3,276 and 3,192 uncapped. **UI** (`player_perf_test`, `build/memory/fix4-pc-player_perf-*.json`): the same, raster p90 35.4 / 34.2 ms with the controls up, 34.1 / 33.3 fading, 35.5 / 35.6 scrubbing, 29.6 / 31.5 in the quality menu; UI p99 under 1.6 ms. *Rechecked (2026-11-27, the laptop and this PC, without the internet, §4.4a):* over the CDN the laptop seemed to show the cap slowing the far seek by ~400 ms (`build/memory/laptop/ab*`), but those were the network's seconds: with the stream served locally the seeks are the same capped and uncapped on both machines (laptop, the four seeks of a round add up to 1,043–1,150 ms capped, 678–1,101 uncapped; this PC 1,376–1,578 against 1,407–1,578), and so are dropped and late frames (0), stalls (0), the raster thread (p90 35–38 ms) and the return (101 ms). **The one cost: reopening on this PC**, 18 reopens a side (`starts`, `*-starts-local-*`): median 461 ms capped (425–521), 440 uncapped (419–481); the first open of a run ~620–650 either way, and none on the laptop (532–561 both). That is ~20–40 ms against a 2.5–4 s start over the internet. After 10 opens: 610–626 MB capped against 827–832. **The owner kept the cap** (2026-11-27) as the one exception to §2.1: ~200 MB less and no climb across videos, for a reopen <1% slower on NVIDIA only. *Tried instead, rejected:* a fixed mmap threshold (`MALLOC_MMAP_THRESHOLD_` 256 KB, 1 MB, 4 MB, uncapped) holds a little less still (586–603 MB after 10 opens; laptop 320–347 MB after a close, against 350–391 capped) but makes every reopen on this PC ~75 ms slower, whatever the size (median 515–518 ms): fixing it is what costs, likely as glibc then hands the decoder's big blocks back and the next video faults them in again (the decoder in use wasn't recorded)
+5. - [x] **Done, both (2026-11-30): the TV 100 MB at 2×, the phone 80 MB (`sizeImageCache`, `lib/core/platform/image_memory.dart`); desktop keeps Flutter's 100.** **The phone's image cache cap** (graphics memory is ~2.6× the cache, finding 12), and the TV's (its 150/250 MB caps, §3.3) once the TV is measured. Check: `browse`, `scroll_perf_test`, `perf` (P5: the return to the page). Measure with the `images` scenario: `--dart-define=MEMORY_SCENARIO=images --dart-define=IMAGE_CACHES=100,50,100,50` (MB, one round each, in one install; ~8 min). *The TV, done (2026-11-29): 100 MB at 2× (was 150; `TvArtwork.sizeCache`), 4× stays 250 (unmeasured).* 150 against 100 MB in one install: ~150–190 MB less RSS at 100, nothing measured worse (finding 19). Then `browse` with the app's new 100 MB (`*-tv-browse-fix5`): idle 655–671 MB against 718–744 (T3 −9 MB, pass); after the genre grids 556, 628, 674 against 627, 692, 731. The peak is still ~1 GB (997 MB between samples): that's the load backlog, item 7. *The phone (2026-11-30, CPH2423; `*-phone-images-100v60`, one install, 100 and 60 MB in turn twice):* at 60 MB graphics 207–209 MB against 324–325, PSS 436–438 against 552–560, RSS 608–609 against 723–731: **~115–120 MB less**. The same: Home scrolled back up (1 image decoded again either way), frames over budget (0.6–3.0% against 0.8–2.9%), the return to the page (102–104 ms). **The cost:** scrolling back up a deep genre grid decoded 223–224 images again against 140–141 (from disk, no download), so some posters wait ~0.4 s longer in all over the 12 s scroll (1.2 s with one loading against 0.75–0.8); frame times the same there. **The owner asked for 80 MB measured** before choosing (2026-11-30). *80 against 100 MB* (`*-phone-images-100v80`, the same way): graphics 262–264 MB against 325–326, PSS 491–492 against 549–559: **~60 MB less**; the deep grid scrolled back decoded 181 again against 140, ~0.25 s longer with a poster loading (1.0 s against 0.7–0.8); Home, frame times (over budget 0.9–1.4% against 0.7–0.9) and the return (102–103 ms) the same. **The owner chose 80 MB** (2026-11-30): half the saving of 60 for half its extra pop-in
+6. - [x] ~~Maybe: free decoded posters while a video plays (`imageCache.clear()` on opening the player), only if 5 isn't enough and P5 holds~~ **Dropped (owner, 2026-11-29):** not needed, every target passes with fixes 2 and 5
+7. - [x] **New, from the TV (finding 20): don't start image loads for cards a held key only passes over.** **Done, kept (2026-11-30): the owner tried the release on the TV: "it works fine", but poster loading feels a little slow there; that is item 8.** *Owner (2026-11-29): do it, measured first, and measure the genre grid's UI jank (finding 19) with it.* **Built and measured (2026-11-29, the TCL), waiting for the owner's look:** a card that appears while an arrow is held (`TvReveal.held`, from the first key repeat to the key up) shows its placeholder and loads when the key comes up or after `TvArtwork.holdWait` (1 s); what is already decoded or loading shows at once (`_decoded`, the image cache's key for it). *Why the held key defeated Flutter's own deferral:* a held key scrolls by `jumpTo` (`TvReveal.jump`), which has no velocity, so `ScrollAwareImageProvider` never sees a fast scroll. *Measured* with the `images` scenario in one install, every round from empty caches (`IMAGES_COLD=true`: the pile-up is a first visit's, posters coming over the network; with them on disk loads finish too fast to pile up, `*-holdwait-warm`), waits 0, 300, 1,000 ms twice each (`HOLD_WAITS`, `*-tv-images-holdwait-cold`), on the genre grid held Down 120 rows and back Up:
+
+   | wait | loads | most loading at once | peak RSS | posters on screen after the key up | back from a title to the grid | UI p90 |
+   |---|---|---|---|---|---|---|
+   | none (before) | 739, 796 | 682, 726 | 729, 701 MB | over 10 s | 5.3, 8.6 s | 17.3, 17.5 ms |
+   | 300 ms | 739, 795 | 693, 714 | 697, 723 MB | over 10 s | 4.8, 7.7 s | 16.6, 17.0 ms |
+   | **1 s** | **102, 102** | **96, 96** | **619, 627 MB** | **5.6, 7.4 s** | **0.45, 0.45 s** | **15.0, 15.1 ms** |
+
+   300 ms changed nothing: a held grid keeps a card built (the screen plus 600 px above and below) for longer than that. At 1 s the backlog is gone, so what's on screen loads first: posters come *sooner* after the key comes up, the return to the grid is instant again (P5), and the grid's UI thread is under its 16.7 ms budget (decision 2: the cards that wait build no image). Home held Right is unchanged (212 loads either way: a row's cards stay on screen past 1 s). **Frame times (P4), `tv_perf_test`, 3 runs with it off and 3 with it on, in turn the same evening** (off = `holdWait` zero; `build/memory/tv/tvperf-*.json`): Home the same or better (holding Right: raster p90 5.7–6.4 ms off, 5.9–6.1 on; frames over budget 0–2 off, 0 on; Down through Home 0–1 against 0–2). Over the 4K player the TV's runs spread widely either way, with no direction: raster frames over 16.7 ms with the controls up and fading together 186, 266, 209 off against 172, 192, 67 on; the panel 120, 128, 174 against 198, 237, 158; watching 3, 5, 3 against 4, 1, 186 (one spike). Item 7 has no path into the player (its keys don't go through `TvFocusable`, and nothing there is a `TvImage`), so that's the TV's compositing of 4K under the test binding (TV.md §9). **`browse` again with it (and fix 5; `*-tv-browse-item7`), the run that found the pile-up:** highest RSS 757 MB (1,024 at the session's start, 997 with fix 5 alone); after the three genre grids 538, 578, 599 MB (627, 692, 731 at the start; 556, 628, 674 with fix 5); at most 96 images loading or on screen in a grid (up to 1,252 and 1,385); 635 MB after the 10 titles (1,016; 664); idle 585–590 MB (718–744; 655–671); T3 −8 MB, pass. The owner's look (2026-11-30, release `v2.0.0-44-gd9ce675` on the TV): works fine; posters feel a little slow to load (item 8) Holding Down through a grid starts a load for every poster passed, and they pile up (1,252 at once, RSS 1,016 MB). Options, each to check against the TV's frame times and how soon posters appear while a key is held: start a card's load only once it has been on screen a moment (or after the scroll settles, as the HD swap already does, `TvArtwork.settled`); or defer as Flutter's `ScrollAwareImageProvider` does for fast flings, which focus-driven scrolling doesn't trigger. Check: `browse` and `images` (the live count and RSS), `tv_perf_test` (Home rows held), and watching it
+
+8. - [x] **New (owner, 2026-11-30): faster poster loading, on the TV first.** **Done, all four kept (2026-11-30, the TCL; `*-tv-images-posters`, one install, 8 rounds):** (a) the disk cache keeps 5,000 files (`imageCacheFiles`, `lib/core/storage/image_cache.dart`; Android keeps the package's own key and folder, so nothing cached is lost); (b) when a held key comes up the waiting cards on screen load at once and the ones built off screen 250 ms later (`TvArtwork.offScreenWait`); (c) 20 downloads at once (`imageFetches`); (d) the hold wait 600 ms (`TvArtwork.holdWait`). *Revisiting a genre* (warm rounds, 200 files twice then 5,000 twice; the second of each compared): the grid downloaded 96 of its 102 posters again with 200 files, 12 with 5,000; after the key came up the posters on screen were in after 2,396 ms against **16 ms**. *A first visit* (from empty caches, today's settings against (b)–(d), in turn twice): the genre's posters on screen were in 9.5 and 5.7 s after the key came up against **5.3 and 4.2 s**, Home's 3.1 and 3.1 s against **2.8 and 2.8 s**; the grid loaded 102 and 103 either way (item 7's saving kept at 600 ms) and its peak RSS was 578 and 582 MB against 601 and 579. Unchanged: the return to the grid (452–454 ms in every round), the grid's UI p90 (15.2–15.3 ms against 14.5–15.6) and Home's frames over budget (1.6% against 1.3–3.4%); `tv_perf_test` was skipped, as the rounds' Home stretch holds Right and Left along its rows too. One warm round's grid peaked at 730 MB with 5,000 files (659 with 200): loads from disk finish faster, so more decode close together; the cold rounds don't show it. **The owner's look (2026-11-30, release `v2.0.0-47-g771a331`): "the TV is good now".** Still to do: the phone (the disk cache and downloads apply there too) The owner found item 7 fine but posters a little slow to load on the TV. Most of it is likely downloads, not decoding: the disk cache keeps 200 files (§3.3), and a bigger RAM cache wouldn't help a first visit (Home decoded as many images again at 150 MB as at 100, finding 19). **The owner chose to try, each compared with and without it in one install:** (a) a bigger disk cache (e.g. 5,000 files: storage, no RAM; phones too); (b) the posters on screen first when a held key comes up, before the ones built just off screen; (c) more downloads at once (~20, from 10); (d) a shorter hold wait (~600 ms against item 7's 1 s), if it keeps most of item 7's saving. **The HD swap stays as it is** for now (owner): looked at again only if these aren't enough. Check: the `images` scenario (cold and warm rounds: loads, downloads, how long until the posters on screen are in after a key comes up, the return, peak RSS), `tv_perf_test`, and the owner's look
+
+### M3: Proof
+- [ ] Every M1 test run again on each platform, the results in a table here, against T1–T5. **Desktop done (2026-11-30): every target passes on both machines** (with NVIDIA's driver counted out, and T1/T2 on anonymous memory: §2.0, 12), below. **Windows done (2026-12-02): every target passes**, its table below. The phone and the TV still to rerun (their latest: findings 18–21 and fix 2, 5, 7 and 8's boxes). *The TV, rerun on Flutter 3.50.2 (2026-12-08, profile, `build/memory/tcl-*-tv-cycle-3502.json`, `-tv-browse-3502.json`):* cycle T1 +30 MB and T2 +5 MB over 10 videos (November: +29 and −2), browse T3 +5 MB: all pass; the long run was skipped (the owner's time). *The phone, rerun on Flutter 3.50.2 (2026-12-07, profile, `build/memory/oneplus-*-cycle-3502.json`, `-browse-3502.json`):* cycle (10 × 20 s of 4K) T1 +92 MB and T2 +87 over the 1st close, the same as after fix 2 (+90): the Java heap is back to 12 MB after every close, and what stays is graphics (51 → 176 MB) with the image cache filling (9 → 61 MB), levelling off from the 5th video (+3 MB a video); browse T3 passes (+4 MB). The long run was skipped (the owner; T4 passed before and ExoPlayer is unchanged)
+
+  *Desktop, release builds of `v2.0.0-52-ge07f2c5` (§4.1), the full definitions (cycle 10 × 60 s, browse with 10 idle minutes, long 20 minutes), both machines at once; `build/memory/m3/{pc,laptop}-{cycle,browse,long}.json`:*
+
+  | Target | This PC (NVIDIA) | The laptop (Intel) |
+  |---|---|---|
+  | T1: the first close, anonymous over start (≤ +60) | **+32, pass** (RSS +78) | **+42, pass** (RSS +69) |
+  | T2: the 10th close against the 1st (≤ +20) | **+72, fail**: +7 to the 6th close (425 → 432 MB), then glibc's in-use count 60 → 90 MB at the 7th, ~11 min in: NVIDIA's driver (finding 5) | **+31, fail**: the closes wander 309–346 MB (315, 309, 319, 324, 334, 344, 330, 321, 345, 346); glibc's in-use count flat (70–71 MB), the image cache +8 (16 → 24), ~23 MB unexplained |
+  | T3: browse, the last 5 idle minutes (< +10) | **+113, fail**: flat at 381–387 MB, then glibc's in-use 59 → 164 MB at 10½ min (NVIDIA, finding 5), then flat at 494–495 | **−2, pass** (idle 312–315 MB, the image cache at its 100 MB cap) |
+  | T4: 20 minutes of 4K, the last 5 (< +20) | **+11, pass**; 0 dropped, late or stalled | **−1, pass**; 0 dropped, late or stalled |
+
+  **The verdict, after fix 1's second trim (`*-cycle2`) and the owner's calls:** this PC T1 +30, T2 anonymous +17 to the 6th close (NVIDIA counted out; RSS +25), T3 flat apart from NVIDIA, T4 +11: **all pass**; the laptop T1 +39, T2 anonymous +6, T3 −2, T4 −1: **all pass**.
+
+  **This PC's T2 and T3 count NVIDIA's driver out (owner, 2026-11-30):** its one-time ~100 MB allocation on a thread of its own about 10½ minutes into any session is the driver's (finding 5: heaptrack found no app, Flutter or mpv code on that stack, and the Intel laptop never does it). Without it this PC passes both: T2 +7 MB to the 6th close, T3 flat before the jump (381–387 MB) and after it (494–495). **The laptop's T2 (+31): found and fixed (2026-11-30).** A 10-video run with `/proc/<pid>/smaps` snapshots at each sample (`laptop-cycle-smaps`): from the 1st close to the 10th, glibc's main heap +28 MB and its second arena +28 while its in-use count stayed flat (70–71 MB) and the Dart heap fell 11 MB; so freed memory glibc kept resident, frees that came after fix 1's trim. **Fix 1 now trims a second time, 15 s after the first** (`FreedMemory.again`, Linux only; a new player cancels it): it gives back 9–28 MB more in 2–5 ms. With it (`*-cycle2`, both machines at once): **the laptop's T2 +6 MB, a pass** (closes 315–338 MB; T1 +39); this PC +86, NVIDIA's jump at the 7th close again, and up to the 6th RSS +25, anonymous +17 (the earlier run read +7 there: this PC's runs spread by ~±20). The second trim runs only 25 s after a close, off the UI thread, and a new player cancels it, so no open, seek or playback can meet it: no perf run.
+
+  *Windows, release builds of `v2.0.0-101-g0b3f3d0` (2026-12-02, the owner's PC; findings 23–25). T1/T2 on the private working set, Windows' anonymous memory (§4.1):*
+
+  | Target | Windows (RTX 5070) |
+  |---|---|
+  | T1: the first close, anonymous over start (≤ +60) | **+19, pass** (RSS +51, private bytes +50) |
+  | T2: the 10th close against the 1st (≤ +20) | **+11, pass** (RSS +12, private bytes +14) |
+  | T3: browse, the last 5 idle minutes (< +10) | **+5, pass** (idle 185–199 MB; no NVIDIA jump) |
+  | T4: 20 minutes of 4K, the last 5 (< +20) | **−1, pass**; no stall, 3 frames dropped once (finding 25) |
+
+  No fix is Windows-specific: fixes 1 and 4 are glibc's, and Windows' heap gives the memory back without them.
+
+  *Windows on Flutter 3.50.2 (2026-12-09, the same PC; docs/DESKTOP.md §8.12), cycle only (browse and long not rerun: nothing in them changed on Windows but Flutter).* Release build of `memory_test.dart` `cycle`, run by itself as §4.1 says (`build/memory/win3502/windows-cycle.json`): **T1 +28 MB, pass** (RSS +60); **T2 +11 MB, pass** (RSS +11); RSS 158 MB at start, 606–628 playing, 212–231 after each close; 1 frame dropped in 10 minutes of 4K (video #7), no late frame, no stall. The same run as a profile build under `flutter drive` read T2 +34 (`windows-cycle-profile-drive.json`): the VM service's own memory, not the app's; judge desktop T1/T2 on the release build only.
+
+- [ ] The owner checks on the Omarchy laptop: the app's memory drops after closing a 4K video
+- [ ] The owner checks on the phone and the TV *(the TV done, 2026-11-30: "the TV is good now", release `v2.0.0-47-g771a331`; the phone still to check)*
+- [ ] PLAYER.md and TV.md updated with any changed buffer or cache size, and their reasons *(TV.md has fix 5's cap, item 7's and item 8's loading rules, 2026-11-30; the phone's still to come)*
+
+## 6. Risks
+- **RSS isn't everything.** GPU memory on desktop (NVIDIA) may not show in RSS, and on Android graphics memory is separate. Record what each platform can see, and say what it can't.
+- **The test binding draws more frames than the real app** (TV.md §9). Memory is less affected than frame times, but confirm the headline numbers in the real app with the Activity log lines (§4.5).
+- **Shrinking buffers trades memory for smoothness.** Any buffer change re-runs the player perf tests and `tool/tv_cadence.sh`.

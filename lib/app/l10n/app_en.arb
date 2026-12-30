@@ -1,0 +1,1713 @@
+{
+  "@@locale": "en",
+  "appTitle": "Cinema F",
+  "@appTitle": {
+    "description": "The application name"
+  },
+  "comingSoon": "Coming soon",
+  "@comingSoon": {
+    "description": "Shown on screens that are not built yet"
+  },
+  "navHome": "Home",
+  "@navHome": {
+    "description": "Navigation tab: the home screen"
+  },
+  "navSearch": "Search",
+  "@navSearch": {
+    "description": "Navigation tab: search"
+  },
+  "navLibrary": "Library",
+  "@navLibrary": {
+    "description": "Navigation tab: continue watching and favorites"
+  },
+  "navDownloads": "Downloads",
+  "@navDownloads": {
+    "description": "Navigation tab: downloaded videos"
+  },
+  "navSettings": "Settings",
+  "@navSettings": {
+    "description": "Navigation tab: settings"
+  },
+  "navDownloading": "Downloading",
+  "@navDownloading": {
+    "description": "Read by screen readers on the Downloads tab while a download runs (the tab shows a dot)"
+  },
+  "chooseLanguage": "Choose your language",
+  "@chooseLanguage": {
+    "description": "Heading on the first-launch language picker"
+  },
+  "continueAction": "Continue",
+  "@continueAction": {
+    "description": "Button that confirms the language on the first-launch picker"
+  },
+  "changeLanguageLater": "You can change this later in Settings",
+  "@changeLanguageLater": {
+    "description": "Hint under the Continue button on the first-launch picker"
+  },
+  "languageEnglish": "English",
+  "@languageEnglish": {
+    "description": "The English language, always written in English"
+  },
+  "languageArabic": "العربية",
+  "@languageArabic": {
+    "description": "The Arabic language, always written in Arabic"
+  },
+  "settingsGeneral": "General",
+  "@settingsGeneral": {
+    "description": "Settings group heading"
+  },
+  "settingsLanguage": "Language",
+  "@settingsLanguage": {
+    "description": "Settings row: the UI language"
+  },
+  "settingsPlayback": "Playback",
+  "@settingsPlayback": {
+    "description": "Settings group heading"
+  },
+  "settingsDefaultQuality": "Default quality",
+  "@settingsDefaultQuality": {
+    "description": "Settings row: the video quality the player starts with"
+  },
+  "settingsDefaultSubtitles": "Default subtitles",
+  "@settingsDefaultSubtitles": {
+    "description": "Settings row: the subtitle language the player starts with"
+  },
+  "settingsHelp": "Help",
+  "@settingsHelp": {
+    "description": "Settings group heading"
+  },
+  "settingsAbout": "About and licenses",
+  "@settingsAbout": {
+    "description": "Settings row: opens the open-source licenses page"
+  },
+  "settingsCredit": "Films and series from Cinemana, by Earthlink.",
+  "@settingsCredit": {
+    "description": "Settings: the credit under the app's name at the bottom of the page. Cinemana is Earthlink's service; every title in the app comes from it."
+  },
+  "subtitleArabic": "Arabic",
+  "@subtitleArabic": {
+    "description": "Subtitle choice: Arabic subtitles"
+  },
+  "subtitleEnglish": "English",
+  "@subtitleEnglish": {
+    "description": "Subtitle choice: English subtitles"
+  },
+  "subtitleOff": "Off",
+  "@subtitleOff": {
+    "description": "Subtitle choice: no subtitles"
+  },
+  "quality4k": "{height}p · 4K",
+  "@quality4k": {
+    "description": "Quality choice for 2160p, e.g. 2160p · 4K",
+    "placeholders": {
+      "height": {
+        "type": "int"
+      }
+    }
+  },
+  "qualityHeight": "{height}p",
+  "@qualityHeight": {
+    "description": "Quality choice, e.g. 1080p",
+    "placeholders": {
+      "height": {
+        "type": "int"
+      }
+    }
+  },
+  "startupFailed": "Cinemakom couldn't start",
+  "@startupFailed": {
+    "description": "Splash screen error when the settings can't be loaded"
+  },
+  "retry": "Try again",
+  "@retry": {
+    "description": "Button that retries a failed action"
+  },
+  "nowShowing": "Now showing",
+  "@nowShowing": {
+    "description": "Eyebrow above the hero title on Home"
+  },
+  "seeAll": "See all",
+  "@seeAll": {
+    "description": "Link at the end of a row header"
+  },
+  "rowFeatured": "Featured",
+  "@rowFeatured": {
+    "description": "Home row"
+  },
+  "rowLatestMovies": "Latest movies",
+  "@rowLatestMovies": {
+    "description": "Home row"
+  },
+  "rowLatestSeries": "Latest series",
+  "@rowLatestSeries": {
+    "description": "Home row"
+  },
+  "rowMostWatched": "Most watched",
+  "@rowMostWatched": {
+    "description": "Home row: catalog sorted by views"
+  },
+  "rowNewReleases": "New releases",
+  "@rowNewReleases": {
+    "description": "Home row: catalog sorted by release year"
+  },
+  "rowRecentlyAdded": "Recently added",
+  "@rowRecentlyAdded": {
+    "description": "Home row: catalog sorted by date added"
+  },
+  "play": "Play",
+  "@play": {
+    "description": "Primary button that plays a title"
+  },
+  "kindAll": "All",
+  "@kindAll": {
+    "description": "Search filter: movies and series"
+  },
+  "kindMovies": "Movies",
+  "@kindMovies": {
+    "description": "Movies, as a filter or tab"
+  },
+  "kindSeries": "Series",
+  "@kindSeries": {
+    "description": "Series, as a filter or tab"
+  },
+  "sortTitle": "Sort",
+  "@sortTitle": {
+    "description": "Title of the sort picker"
+  },
+  "sortRecentlyAdded": "Recently added",
+  "@sortRecentlyAdded": {
+    "description": "Sort: newest additions first"
+  },
+  "sortOldestAdded": "Oldest added",
+  "@sortOldestAdded": {
+    "description": "Sort: oldest additions first"
+  },
+  "sortNewestRelease": "Newest release",
+  "@sortNewestRelease": {
+    "description": "Sort: newest release year first"
+  },
+  "sortOldestRelease": "Oldest release",
+  "@sortOldestRelease": {
+    "description": "Sort: oldest release year first"
+  },
+  "sortMostWatched": "Most watched",
+  "@sortMostWatched": {
+    "description": "Sort: by views"
+  },
+  "sortTitleAscending": "A to Z",
+  "@sortTitleAscending": {
+    "description": "Sort: by title, ascending"
+  },
+  "sortTitleDescending": "Z to A",
+  "@sortTitleDescending": {
+    "description": "Sort: by title, descending"
+  },
+  "allLanguages": "All languages",
+  "@allLanguages": {
+    "description": "Genre page: no audio-language filter"
+  },
+  "searchHint": "Titles, actors, directors",
+  "@searchHint": {
+    "description": "Placeholder in the search field"
+  },
+  "recentSearches": "Recent searches",
+  "@recentSearches": {
+    "description": "Search page heading over the search history"
+  },
+  "clearSearchHistory": "Clear all",
+  "@clearSearchHistory": {
+    "description": "Removes every recent search"
+  },
+  "removeSearch": "Remove “{query}”",
+  "@removeSearch": {
+    "description": "Tooltip of the button that removes one recent search",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "clearSearch": "Clear search",
+  "@clearSearch": {
+    "description": "Tooltip of the button that empties the search field"
+  },
+  "browseGenres": "Browse genres",
+  "@browseGenres": {
+    "description": "Heading of the genre grid on the empty Search tab"
+  },
+  "searchTitles": "Titles",
+  "@searchTitles": {
+    "description": "Heading of the search results grid"
+  },
+  "searchNoResults": "Nothing found for “{query}”",
+  "@searchNoResults": {
+    "description": "Search found nothing",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "listEmpty": "Nothing here yet",
+  "@listEmpty": {
+    "description": "A list that has no titles"
+  },
+  "errorNetwork": "No connection. Check your internet and try again.",
+  "@errorNetwork": {
+    "description": "Network error"
+  },
+  "errorOffline": "You're offline.",
+  "@errorOffline": {
+    "description": "The device has no network"
+  },
+  "errorWrongNetwork": "Cinemana can't be reached from this network. It only works on Earthlink. If you use a VPN, turn it off.",
+  "@errorWrongNetwork": {
+    "description": "The internet works but Cinemana doesn't answer: mobile data, or an internet provider other than Earthlink"
+  },
+  "errorNoInternet": "No internet. You're connected, but nothing is getting through.",
+  "@errorNoInternet": {
+    "description": "The network is up (Wi-Fi) but there's no internet behind it"
+  },
+  "offlineTitle": "You're offline",
+  "@offlineTitle": {
+    "description": "Offline Home's headline, short: the device has no network (errorOffline)"
+  },
+  "unreachableTitle": "Can't reach Cinemana",
+  "@unreachableTitle": {
+    "description": "Offline Home's headline, short, over unreachableText (errorWrongNetwork in two parts)"
+  },
+  "unreachableText": "It only works on Earthlink. If you use a VPN, turn it off.",
+  "@unreachableText": {
+    "description": "Under unreachableTitle"
+  },
+  "noInternetTitle": "No internet",
+  "@noInternetTitle": {
+    "description": "Offline Home's headline, short, over noInternetText (errorNoInternet in two parts)"
+  },
+  "noInternetText": "You're connected, but nothing is getting through.",
+  "@noInternetText": {
+    "description": "Under noInternetTitle"
+  },
+  "downTitle": "Cinemana is down",
+  "@downTitle": {
+    "description": "Offline Home's headline, short, over downText (errorCinemanaDown in two parts)"
+  },
+  "downText": "Try again later.",
+  "@downText": {
+    "description": "Under downTitle"
+  },
+  "offlineDownloadsPlay": "Your downloads still play.",
+  "@offlineDownloadsPlay": {
+    "description": "Under errorOffline, errorWrongNetwork or errorNoInternet, when something is downloaded"
+  },
+  "needsConnection": "Needs a connection",
+  "@needsConnection": {
+    "description": "On a Continue watching card that isn't downloaded, in place of the time left, while Cinemana can't be reached"
+  },
+  "errorTimeout": "Cinemana is taking too long to answer.",
+  "@errorTimeout": {
+    "description": "Request timed out"
+  },
+  "errorServer": "Something went wrong on Cinemana's side.",
+  "@errorServer": {
+    "description": "Server answered with an error"
+  },
+  "errorCinemanaDown": "Cinemana is down right now. Try again later.",
+  "@errorCinemanaDown": {
+    "description": "The status page says Cinemana is down"
+  },
+  "titleUnavailable": "This title isn't available on Cinemana.",
+  "@titleUnavailable": {
+    "description": "Details could not be found"
+  },
+  "seasonNumber": "Season {number}",
+  "@seasonNumber": {
+    "description": "Season chip",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "episodeNumber": "Episode {number}",
+  "@episodeNumber": {
+    "description": "Episode label",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "episodeNumbers": "Episodes {numbers}",
+  "@episodeNumbers": {
+    "description": "Label for a file that holds several episodes, e.g. Episodes 7 & 8",
+    "placeholders": {
+      "numbers": {
+        "type": "String"
+      }
+    }
+  },
+  "episodeNumbersJoiner": " & ",
+  "@episodeNumbersJoiner": {
+    "description": "Joins episode numbers in episodeNumbers"
+  },
+  "episodeRange": "{first}–{last}",
+  "@episodeRange": {
+    "description": "Range chip of a long season's episodes, e.g. 51–100",
+    "placeholders": {
+      "first": {
+        "type": "int"
+      },
+      "last": {
+        "type": "int"
+      }
+    }
+  },
+  "finalEpisode": "Final",
+  "@finalEpisode": {
+    "description": "Badge on a season finale"
+  },
+  "episodesHeading": "Episodes",
+  "@episodesHeading": {
+    "description": "Section heading on series details"
+  },
+  "castAndCrew": "Cast and crew",
+  "@castAndCrew": {
+    "description": "Section heading on details"
+  },
+  "aboutTitle": "About",
+  "@aboutTitle": {
+    "description": "Heading of the facts panel beside a wide details header"
+  },
+  "factDirectedBy": "Directed by",
+  "@factDirectedBy": {
+    "description": "A fact in the About panel: the directors"
+  },
+  "factWrittenBy": "Written by",
+  "@factWrittenBy": {
+    "description": "A fact in the About panel: the writers"
+  },
+  "factStarring": "Starring",
+  "@factStarring": {
+    "description": "A fact in the About panel: the first actors"
+  },
+  "factAudio": "Audio",
+  "@factAudio": {
+    "description": "A fact in the About panel: the audio languages"
+  },
+  "factSubtitles": "Subtitles",
+  "@factSubtitles": {
+    "description": "A fact in the About panel: the subtitle languages"
+  },
+  "factLength": "Length",
+  "@factLength": {
+    "description": "A fact in the About panel: a movie's running time, or a series' seasons"
+  },
+  "factOriginalTitle": "Original title",
+  "@factOriginalTitle": {
+    "description": "A fact in the About panel: the title in its own language"
+  },
+  "factListSeparator": ", ",
+  "@factListSeparator": {
+    "description": "Between names in an About panel fact (\"Michael Caine, Glenda Jackson\")"
+  },
+  "moreLikeThis": "More like this",
+  "@moreLikeThis": {
+    "description": "Section heading on details"
+  },
+  "trailer": "Trailer",
+  "@trailer": {
+    "description": "Button that opens the trailer"
+  },
+  "audioLanguages": "Audio: {languages}",
+  "@audioLanguages": {
+    "description": "Audio languages on details",
+    "placeholders": {
+      "languages": {
+        "type": "String"
+      }
+    }
+  },
+  "roleActor": "Actor",
+  "@roleActor": {
+    "description": "Cast role"
+  },
+  "roleDirector": "Director",
+  "@roleDirector": {
+    "description": "Crew role"
+  },
+  "roleWriter": "Writer",
+  "@roleWriter": {
+    "description": "Crew role"
+  },
+  "personTitleCount": "{count, plural, =0{No titles} =1{1 title} other{{count} titles}}",
+  "@personTitleCount": {
+    "description": "How many titles a person's page lists, under their name",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "personUnavailable": "This person's page isn't available.",
+  "@personUnavailable": {
+    "description": "An actor or director page could not be found"
+  },
+  "libraryFavorites": "Favorites",
+  "@libraryFavorites": {
+    "description": "Library: the segment with saved titles"
+  },
+  "favorite": "Favorite",
+  "@favorite": {
+    "description": "Details: the button that saves a title to Favorites"
+  },
+  "inFavorites": "In favorites",
+  "@inFavorites": {
+    "description": "Details: the Favorite button once the title is saved"
+  },
+  "addToFavorites": "Add to favorites",
+  "@addToFavorites": {
+    "description": "Tooltip of the Favorite icon button"
+  },
+  "removeFromFavorites": "Remove from favorites",
+  "@removeFromFavorites": {
+    "description": "Tooltip of the Favorite icon button once saved"
+  },
+  "menuOpen": "Open",
+  "@menuOpen": {
+    "description": "Desktop right-click menu on a poster or card: opens the title's page"
+  },
+  "removeFromContinue": "Remove from Continue watching",
+  "@removeFromContinue": {
+    "description": "Continue card menu: hides the title until it is watched again"
+  },
+  "markWatched": "Mark as watched",
+  "@markWatched": {
+    "description": "Continue card menu: counts the movie or episode as watched to the end"
+  },
+  "markedWatched": "Marked as watched",
+  "@markedWatched": {
+    "description": "Message after Mark as watched, beside Undo"
+  },
+  "clearProgress": "Clear progress",
+  "@clearProgress": {
+    "description": "Menu of a partly or fully watched movie or episode: forgets how far it was watched"
+  },
+  "tvClearProgressQuestion": "Forget how far this was watched?",
+  "@tvClearProgressQuestion": {
+    "description": "TV: asked before Clear progress, which has no Undo there"
+  },
+  "progressCleared": "Progress cleared",
+  "@progressCleared": {
+    "description": "Message after Clear progress, beside Undo"
+  },
+  "removedFromContinue": "Removed from Continue watching",
+  "@removedFromContinue": {
+    "description": "Message after Remove from Continue watching, beside Undo"
+  },
+  "undo": "Undo",
+  "@undo": {
+    "description": "Button in a message: takes back what was just done"
+  },
+  "continueEmpty": "Movies and episodes you start watching show up here.",
+  "@continueEmpty": {
+    "description": "Library: empty Continue watching"
+  },
+  "favoritesEmpty": "Tap Favorite on any title to keep it here.",
+  "@favoritesEmpty": {
+    "description": "Library: empty Favorites"
+  },
+  "download": "Download",
+  "@download": {
+    "description": "Details: downloads a movie"
+  },
+  "downloadSeason": "Download season",
+  "@downloadSeason": {
+    "description": "Details: queues every episode of the season shown"
+  },
+  "downloadEpisode": "Download episode",
+  "@downloadEpisode": {
+    "description": "Tooltip of an episode row's download button"
+  },
+  "downloadQualityTitle": "Download quality",
+  "@downloadQualityTitle": {
+    "description": "Title of the quality picker before a download"
+  },
+  "downloadChoice": "{quality} · {size}",
+  "@downloadChoice": {
+    "description": "A quality in the download picker with its file size",
+    "placeholders": {
+      "quality": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadChoiceEach": "{quality} · about {size} each",
+  "@downloadChoiceEach": {
+    "description": "A quality in the season download picker",
+    "placeholders": {
+      "quality": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadSeasonQueued": "{count, plural, =0{Every episode is already downloaded} =1{1 episode added to downloads} other{{count} episodes added to downloads}}",
+  "@downloadSeasonQueued": {
+    "description": "After Download season",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadAdded": "Added to downloads",
+  "@downloadAdded": {
+    "description": "After a download starts"
+  },
+  "downloadStartFailed": "Couldn't start the download.",
+  "@downloadStartFailed": {
+    "description": "A download couldn't be queued"
+  },
+  "downloaded": "Downloaded",
+  "@downloaded": {
+    "description": "Details: the movie is on this device"
+  },
+  "downloadingStatus": "Downloading",
+  "@downloadingStatus": {
+    "description": "Details: the movie is downloading"
+  },
+  "downloadsDownloading": "Downloading",
+  "@downloadsDownloading": {
+    "description": "Downloads tab: section of unfinished downloads"
+  },
+  "downloadsOnDevice": "On this device",
+  "@downloadsOnDevice": {
+    "description": "Downloads tab: section of finished downloads"
+  },
+  "downloadsEmpty": "Movies and episodes you download show up here, and play without a connection.",
+  "@downloadsEmpty": {
+    "description": "Downloads tab: nothing downloaded"
+  },
+  "downloadsUsed": "{size} used by Cinemakom",
+  "@downloadsUsed": {
+    "description": "Downloads tab: storage used by finished downloads",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadQueued": "Waiting",
+  "@downloadQueued": {
+    "description": "A download waiting for a slot"
+  },
+  "downloadChecking": "Checking",
+  "@downloadChecking": {
+    "description": "A finished download whose file is being checked against the server's checksum before it counts as downloaded"
+  },
+  "downloadPaused": "Paused",
+  "@downloadPaused": {
+    "description": "A paused download"
+  },
+  "downloadOf": "{done} of {total}",
+  "@downloadOf": {
+    "description": "Downloaded size of the whole, e.g. 1.2 GB of 3 GB",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadSpeed": "{speed}/s",
+  "@downloadSpeed": {
+    "description": "Download speed, e.g. 4.1 MB/s",
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadProblemNetwork": "Stopped: no connection",
+  "@downloadProblemNetwork": {
+    "description": "A download failed for the network"
+  },
+  "downloadProblemSystemStop": "Stopped by Android",
+  "@downloadProblemSystemStop": {
+    "description": "Android stopped the download's background job (a time limit or the battery saver); it continues by itself"
+  },
+  "downloadProblemLinkExpired": "Stopped: link expired",
+  "@downloadProblemLinkExpired": {
+    "description": "A download failed because the signed link expired"
+  },
+  "downloadProblemInterrupted": "Stopped: interrupted",
+  "@downloadProblemInterrupted": {
+    "description": "A download was interrupted by the system or lost"
+  },
+  "downloadProblemServer": "Stopped: server error",
+  "@downloadProblemServer": {
+    "description": "A download failed with a server error (HTTP 5xx)"
+  },
+  "downloadProblemSpace": "Not enough space on this device",
+  "@downloadProblemSpace": {
+    "description": "A download failed for disk space"
+  },
+  "downloadProblemUnavailable": "Not available for download right now",
+  "@downloadProblemUnavailable": {
+    "description": "The server refused the download"
+  },
+  "downloadProblemStorage": "Couldn't save the file",
+  "@downloadProblemStorage": {
+    "description": "Writing the file failed"
+  },
+  "downloadProblemDamaged": "The file came out damaged",
+  "@downloadProblemDamaged": {
+    "description": "The finished file didn't match the server's checksum, so it was deleted; the row offers Download again"
+  },
+  "downloadProblemUnknown": "The download stopped",
+  "@downloadProblemUnknown": {
+    "description": "A download failed for another reason"
+  },
+  "downloadWaitingConnection": "Waiting for connection",
+  "@downloadWaitingConnection": {
+    "description": "A download paused automatically until the network returns"
+  },
+  "downloadStartedOver": "Started over",
+  "@downloadStartedOver": {
+    "description": "Shown once when retrying had to restart a download from 0"
+  },
+  "downloadDetails": "Details",
+  "@downloadDetails": {
+    "description": "Menu action and dialog title showing download status, reason and path"
+  },
+  "downloadDetailReason": "Reason",
+  "@downloadDetailReason": {
+    "description": "Label in the download details dialog"
+  },
+  "downloadDetailEngine": "Engine message",
+  "@downloadDetailEngine": {
+    "description": "Label for the raw engine error description in the download details dialog"
+  },
+  "downloadDetailPath": "File location",
+  "@downloadDetailPath": {
+    "description": "Label for the file path in the download details dialog"
+  },
+  "downloadDetailProgress": "Progress",
+  "@downloadDetailProgress": {
+    "description": "Label for downloaded bytes in the download details dialog"
+  },
+  "downloadDetailSize": "Size",
+  "@downloadDetailSize": {
+    "description": "Label for a finished download's file size in the download details dialog"
+  },
+  "downloadDetailQuality": "Quality",
+  "@downloadDetailQuality": {
+    "description": "Label for the downloaded quality (e.g. 1080p) in the download details dialog"
+  },
+  "downloadGoToMovie": "Go to movie",
+  "@downloadGoToMovie": {
+    "description": "Menu action on a download or a Continue card: opens the movie's page"
+  },
+  "downloadGoToSeries": "Go to series",
+  "@downloadGoToSeries": {
+    "description": "Menu action on a download or a Continue card: opens the page of the series the episode belongs to"
+  },
+  "downloadOpenWith": "Open with…",
+  "@downloadOpenWith": {
+    "description": "Android action: hands the downloaded video to another app (the system's Open with list)"
+  },
+  "downloadOpenWithFailed": "No app can open this video",
+  "@downloadOpenWithFailed": {
+    "description": "Shown when Open with finds no app for the downloaded video"
+  },
+  "downloadClose": "Close",
+  "@downloadClose": {
+    "description": "Closes the download details dialog"
+  },
+  "downloadsStorageLine": "Downloads use {used} · {free} free",
+  "@downloadsStorageLine": {
+    "description": "Downloads tab storage summary when free space is known",
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "free": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadQualityGoneTitle": "{quality} is no longer available",
+  "@downloadQualityGoneTitle": {
+    "description": "Shown when retrying a download whose quality was removed from the server",
+    "placeholders": {
+      "quality": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadSwitchQuality": "Start over in {quality}",
+  "@downloadSwitchQuality": {
+    "description": "Confirms switching quality and restarting a download from 0",
+    "placeholders": {
+      "quality": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadFileRemoved": "File removed",
+  "@downloadFileRemoved": {
+    "description": "Shown when a finished download was deleted or moved outside the app"
+  },
+  "downloadAgain": "Download again",
+  "@downloadAgain": {
+    "description": "Re-downloads a title whose finished file was removed outside the app"
+  },
+  "downloadRemove": "Remove",
+  "@downloadRemove": {
+    "description": "Removes a download entry whose file was removed outside the app"
+  },
+  "downloadDeleteConfirm": "Delete this download?",
+  "@downloadDeleteConfirm": {
+    "description": "Asks before deleting a finished download; its name and downloadDeleteFile are under it"
+  },
+  "downloadDeleteFile": "Its file will be deleted too.",
+  "@downloadDeleteFile": {
+    "description": "Under downloadDeleteConfirm: the user's file goes too, not only the entry in the app"
+  },
+  "downloadDeleteBusy": "{count, plural, =1{Not deleted: the video is open in another program. Close it there, then delete it again.} other{{count} videos not deleted: they're open in another program. Close them there, then delete them again.}}",
+  "@downloadDeleteBusy": {
+    "description": "Windows: a delete failed because another program (a video player) has the file open; the download stays in the list",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "deleteAction": "Delete",
+  "@deleteAction": {
+    "description": "The button that deletes, under a question that says what"
+  },
+  "downloadShowInFolder": "Show in folder",
+  "@downloadShowInFolder": {
+    "description": "Desktop action: opens the folder containing the downloaded file"
+  },
+  "downloadSpaceNeeded": "Storage full: {needed} more needed",
+  "@downloadSpaceNeeded": {
+    "description": "Shown when a download does not fit in free storage",
+    "placeholders": {
+      "needed": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeDownloadedFolder": "Downloaded · {size} · Movies/Cinemakom",
+  "@noticeDownloadedFolder": {
+    "description": "Android notification when a download finishes in Movies/Cinemakom",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeDownloadedSize": "Downloaded · {size}",
+  "@noticeDownloadedSize": {
+    "description": "Notification when a download finishes with its size",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadPause": "Pause",
+  "@downloadPause": {
+    "description": "Pauses a download"
+  },
+  "downloadResume": "Resume",
+  "@downloadResume": {
+    "description": "Resumes a download"
+  },
+  "downloadCancel": "Cancel download",
+  "@downloadCancel": {
+    "description": "Stops and removes an unfinished download"
+  },
+  "downloadCancelQuestion": "Cancel this download?",
+  "@downloadCancelQuestion": {
+    "description": "Asks before cancelling an unfinished download"
+  },
+  "downloadCancelLost": "What's downloaded so far is lost.",
+  "@downloadCancelLost": {
+    "description": "Follows downloadCancelQuestion: what cancelling does"
+  },
+  "downloadDelete": "Delete download",
+  "@downloadDelete": {
+    "description": "Removes a finished download from the device"
+  },
+  "downloadDeleteAllQuestion": "Delete all downloaded episodes?",
+  "@downloadDeleteAllQuestion": {
+    "description": "Asks before deleting every downloaded episode of a series; the series' name is under it"
+  },
+  "downloadDeleteSeason": "Delete season",
+  "@downloadDeleteSeason": {
+    "description": "Removes the downloaded episodes of one season"
+  },
+  "downloadDeleteSeasonQuestion": "Delete season {number}?",
+  "@downloadDeleteSeasonQuestion": {
+    "description": "Asks before deleting one season's downloaded episodes; the series' name, their number and size are under it",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadDeleteAllShort": "Delete all",
+  "@downloadDeleteAllShort": {
+    "description": "downloadDeleteAll on a button under the episodes themselves, beside downloadGoToSeries: keep it short"
+  },
+  "downloadDeleteAll": "Delete all episodes",
+  "@downloadDeleteAll": {
+    "description": "Removes every downloaded episode of a series"
+  },
+  "downloadEpisodeCount": "{count, plural, =1{1 episode} other{{count} episodes}}",
+  "@downloadEpisodeCount": {
+    "description": "How many episodes of a series are downloaded",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeDownloading": "Downloading",
+  "@noticeDownloading": {
+    "description": "System notification while downloading"
+  },
+  "noticeDownloaded": "Downloaded",
+  "@noticeDownloaded": {
+    "description": "System notification when a download finishes"
+  },
+  "noticeDamaged": "The file came out damaged · Download it again in Downloads",
+  "@noticeDamaged": {
+    "description": "System notification when a finished download fails its check and is deleted (docs/DOWNLOADS.md §2, decision 17)"
+  },
+  "noticeFailed": "Download stopped",
+  "@noticeFailed": {
+    "description": "System notification when a download fails"
+  },
+  "noticePaused": "Download paused",
+  "@noticePaused": {
+    "description": "System notification when a download is paused"
+  },
+  "settingsDownloads": "Downloads",
+  "@settingsDownloads": {
+    "description": "Settings group (desktop)"
+  },
+  "settingsDownloadFolder": "Download folder",
+  "@settingsDownloadFolder": {
+    "description": "Settings row: where downloads are saved (desktop)"
+  },
+  "settingsDownloadFolderNote": "New downloads go here. Finished ones stay where they are.",
+  "@settingsDownloadFolderNote": {
+    "description": "Under the download folder row"
+  },
+  "settingsDownloadSpeed": "Download speed",
+  "@settingsDownloadSpeed": {
+    "description": "Settings row: how many connections a download uses"
+  },
+  "downloadSpeedLightName": "Light",
+  "@downloadSpeedLightName": {"description": "The Download speed row's value, short: the choices say how many connections"},
+  "downloadSpeedStandardName": "Standard",
+  "@downloadSpeedStandardName": {"description": "The Download speed row's value, short"},
+  "downloadSpeedFastName": "Fast",
+  "@downloadSpeedFastName": {"description": "The Download speed row's value, short"},
+  "downloadSpeedLight": "Light ({count} connections)",
+  "@downloadSpeedLight": {"description": "Download speed choice, the fewest connections", "placeholders": {"count": {"type": "int"}}},
+  "downloadSpeedStandard": "Standard ({count} connections)",
+  "@downloadSpeedStandard": {"description": "Download speed choice, the default", "placeholders": {"count": {"type": "int"}}},
+  "downloadSpeedFast": "Fast ({count} connections)",
+  "@downloadSpeedFast": {"description": "Download speed choice, the most connections", "placeholders": {"count": {"type": "int"}}},
+  "settingsDownloadSpeedNote": "More connections are faster on fast internet, but leave less for everyone else using it. Applies to new downloads.",
+  "@settingsDownloadSpeedNote": {
+    "description": "Under the Download speed row"
+  },
+  "settingsDownloadsInGallery": "Gallery and video apps",
+  "@settingsDownloadsInGallery": {
+    "description": "Settings row (Android phones and tablets): whether downloaded videos show in the gallery, video apps and file pickers"
+  },
+  "galleryShowDownloads": "Show downloads",
+  "@galleryShowDownloads": {
+    "description": "Gallery and video apps choice: downloads are listed there (the default)"
+  },
+  "galleryHideDownloads": "Hide downloads",
+  "@galleryHideDownloads": {
+    "description": "Gallery and video apps choice: downloads are kept out of them"
+  },
+  "galleryAccessTitle": "Allow the download folder",
+  "@galleryAccessTitle": {
+    "description": "Dialog before Android's folder screen, when the user hides or shows downloads in the gallery (Android 11+)"
+  },
+  "galleryAccessIntro": "Android needs your OK for the {folder} folder. On the next screen:",
+  "@galleryAccessIntro": {
+    "description": "Dialog before Android's folder screen (Android 11+): the line above the steps",
+    "placeholders": {"folder": {"type": "String", "example": "Movies/Cinemakom"}}
+  },
+  "galleryAccessStepStay": "Don't open any folder.",
+  "@galleryAccessStepStay": {"description": "Step 1 on Android's folder screen: it already shows the right folder"},
+  "galleryAccessStepUse": "Tap this button at the bottom:",
+  "@galleryAccessStepUse": {"description": "Step 2; Android's button is shown under it"},
+  "galleryAccessUseFolderButton": "USE THIS FOLDER",
+  "@galleryAccessUseFolderButton": {"description": "Android's own button on its folder screen, exactly as Android shows it in this language"},
+  "galleryAccessStepAllow": "Then tap:",
+  "@galleryAccessStepAllow": {"description": "Step 3; Android's button is shown under it"},
+  "galleryAccessAllowButton": "ALLOW",
+  "@galleryAccessAllowButton": {"description": "Android's own button in its 'Allow … to access files' prompt, exactly as Android shows it in this language"},
+  "galleryAccessOnce": "You only do this once.",
+  "@galleryAccessOnce": {"description": "Under the steps"},
+  "galleryAccessNotNow": "Not now",
+  "@galleryAccessNotNow": {
+    "description": "Dialog button: don't open Android's folder screen; downloads stay shown"
+  },
+  "galleryNotAllowed": "Downloads still show in the gallery: the folder wasn't allowed.",
+  "@galleryNotAllowed": {
+    "description": "Message when the user left Android's folder screen without allowing the folder"
+  },
+  "galleryWrongFolder": "That was another folder. Allow {folder} instead.",
+  "@galleryWrongFolder": {
+    "description": "Message when the user allowed a different folder on Android's folder screen",
+    "placeholders": {"folder": {"type": "String", "example": "Movies/Cinemakom"}}
+  },
+  "downloadsFolderIntro": "After Cinemakom is installed again, Android doesn't let it open the downloads it had before. Allow the {folder} folder and they work again. On the next screen:",
+  "@downloadsFolderIntro": {
+    "description": "Android, after a reinstall: why the folder screen comes next, before its steps",
+    "placeholders": {"folder": {"type": "String"}}
+  },
+  "downloadsFolderNeeded": "Not done: Android needs your OK for the {folder} folder first.",
+  "@downloadsFolderNeeded": {
+    "description": "Playing offline, opening or deleting an old download without the folder being allowed",
+    "placeholders": {"folder": {"type": "String"}}
+  },
+  "galleryStillHidden": "Downloads are still hidden: the folder wasn't allowed.",
+  "@galleryStillHidden": {
+    "description": "Message when the user left Android's folder screen without allowing the folder, while showing downloads again"
+  },
+  "galleryHideFailed": "Couldn't hide downloads. Try again.",
+  "@galleryHideFailed": {
+    "description": "Message when hiding downloads from the gallery failed"
+  },
+  "galleryShowFailed": "Couldn't show downloads. Try again.",
+  "@galleryShowFailed": {
+    "description": "Message when showing downloads in the gallery again failed"
+  },
+  "settingsDownloadsInGalleryNote": "Hidden downloads stay in {folder} and play here as before. The gallery, video apps and photo pickers stop listing them; file managers still show them.",
+  "@settingsDownloadsInGalleryNote": {
+    "description": "Under the Gallery and video apps row (Android phones and tablets)",
+    "placeholders": {"folder": {"type": "String", "example": "Movies/Cinemakom"}}
+  },
+  "sizeGb": "{size} GB",
+  "@sizeGb": {
+    "description": "A file size in gigabytes",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "sizeMb": "{size} MB",
+  "@sizeMb": {
+    "description": "A file size in megabytes",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "titleCopied": "Title copied",
+  "@titleCopied": {"description": "Title page: after a tap on the title copied it"},
+  "descriptionCopied": "Description copied",
+  "@descriptionCopied": {"description": "Title page: after holding the synopsis copied it"},
+  "copyTitleHint": "copy the title",
+  "@copyTitleHint": {"description": "Title page: a screen reader says it after 'Double tap to'"},
+  "copyDescriptionHint": "copy the description",
+  "@copyDescriptionHint": {"description": "Title page: a screen reader says it after 'Double tap and hold to'"},
+  "showMore": "More",
+  "@showMore": {
+    "description": "Expands the synopsis"
+  },
+  "showLess": "Less",
+  "@showLess": {
+    "description": "Collapses the synopsis"
+  },
+  "movie": "Movie",
+  "@movie": {
+    "description": "A movie, in metadata"
+  },
+  "durationHoursMinutes": "{hours}h {minutes}m",
+  "@durationHoursMinutes": {
+    "description": "Duration, e.g. 2h 46m",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHours": "{hours}h",
+  "@durationHours": {
+    "description": "Duration in whole hours",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "durationMinutes": "{minutes}m",
+  "@durationMinutes": {
+    "description": "Duration under an hour",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "seasonCount": "{count, plural, =1{1 season} other{{count} seasons}}",
+  "@seasonCount": {
+    "description": "Number of seasons in series metadata",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "loading": "Loading",
+  "@loading": {
+    "description": "Screen-reader label of the loader"
+  },
+  "playerPause": "Pause",
+  "@playerPause": {
+    "description": "Player button"
+  },
+  "playerSeekBack": "Back 10 seconds",
+  "@playerSeekBack": {
+    "description": "Player button"
+  },
+  "playerSeekForward": "Forward 10 seconds",
+  "@playerSeekForward": {
+    "description": "Player button"
+  },
+  "playerSeekBar": "Playback position",
+  "@playerSeekBar": {
+    "description": "Accessibility label of the seek bar"
+  },
+  "playerReconnecting": "Reconnecting…",
+  "@playerReconnecting": {
+    "description": "Shown while the player gets a stream back"
+  },
+  "playerFailed": "This video couldn't be played. Check your connection and try again.",
+  "@playerFailed": {
+    "description": "The stream kept failing"
+  },
+  "playerUnavailable": "This video isn't available right now.",
+  "@playerUnavailable": {
+    "description": "The title has no streams"
+  },
+  "playerSubtitlesFailed": "Subtitles couldn't be loaded.",
+  "@playerSubtitlesFailed": {
+    "description": "The subtitle file failed; the video goes on"
+  },
+  "playerNoSubtitles": "This video has no subtitles.",
+  "@playerNoSubtitles": {
+    "description": "Player note: the default subtitle language is missing and there are no others"
+  },
+  "playerSubtitleMissing": "No {language} subtitles. Available: {others}",
+  "@playerSubtitleMissing": {
+    "description": "Player note: the default subtitle language is missing. language: 'Arabic'; others: 'English'",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      },
+      "others": {
+        "type": "String"
+      }
+    }
+  },
+  "listSeparator": ", ",
+  "@listSeparator": {
+    "description": "Between the items of a list in a sentence"
+  },
+  "nextEpisode": "Next episode",
+  "@nextEpisode": {
+    "description": "Player button"
+  },
+  "subtitleStyledArabic": "Arabic (styled)",
+  "@subtitleStyledArabic": {
+    "description": "The styled (ASS) Arabic subtitle track"
+  },
+  "playerSubtitles": "Subtitles",
+  "@playerSubtitles": {
+    "description": "Player menu title"
+  },
+  "playerQuality": "Quality",
+  "@playerQuality": {
+    "description": "Player menu title"
+  },
+  "playerSpeed": "Speed",
+  "@playerSpeed": {
+    "description": "Player menu title"
+  },
+  "playerScreenFit": "Screen fit",
+  "@playerScreenFit": {
+    "description": "Player menu title"
+  },
+  "playerFit": "Fit",
+  "@playerFit": {
+    "description": "Whole frame, letterboxed"
+  },
+  "playerFill": "Fill",
+  "@playerFill": {
+    "description": "Crop to fill the screen"
+  },
+  "playerStretch": "Stretch",
+  "@playerStretch": {
+    "description": "Stretch to the screen"
+  },
+  "quality4kCaption": "4K · about 10 GB per hour",
+  "@quality4kCaption": {
+    "description": "The 2160p choice in the quality menu"
+  },
+  "settingsScreenRotation": "Screen rotation",
+  "@settingsScreenRotation": {
+    "description": "Settings row (phones and tablets): whether the app turns sideways with the device"
+  },
+  "rotationPortrait": "Portrait only",
+  "@rotationPortrait": {
+    "description": "Screen rotation choice: the app stays upright"
+  },
+  "rotationAuto": "Rotate with device",
+  "@rotationAuto": {
+    "description": "Screen rotation choice: follow the device's auto-rotate setting"
+  },
+  "settingsSubtitleSize": "Subtitle size",
+  "@settingsSubtitleSize": {
+    "description": "Settings row: how big subtitles are drawn"
+  },
+  "settingsSubtitleBackground": "Subtitle background",
+  "@settingsSubtitleBackground": {
+    "description": "Settings row: what keeps subtitles readable"
+  },
+  "settingsSubtitlePosition": "Subtitle position",
+  "@settingsSubtitlePosition": {
+    "description": "Settings row: how high subtitles sit"
+  },
+  "subtitleSizeExtraSmall": "Extra small",
+  "@subtitleSizeExtraSmall": {
+    "description": "Subtitle size choice"
+  },
+  "subtitleSizeSmall": "Small",
+  "@subtitleSizeSmall": {
+    "description": "Subtitle size choice"
+  },
+  "subtitleSizeMedium": "Medium",
+  "@subtitleSizeMedium": {
+    "description": "Subtitle size choice (the default)"
+  },
+  "subtitleSizeLarge": "Large",
+  "@subtitleSizeLarge": {
+    "description": "Subtitle size choice"
+  },
+  "subtitleSizeExtraLarge": "Extra large",
+  "@subtitleSizeExtraLarge": {
+    "description": "Subtitle size choice"
+  },
+  "subtitleBackgroundOutline": "Outline",
+  "@subtitleBackgroundOutline": {
+    "description": "Subtitle background choice (the default): a dark outline around the letters"
+  },
+  "subtitleBackgroundBox": "Box",
+  "@subtitleBackgroundBox": {
+    "description": "Subtitle background choice: a dark box behind the lines"
+  },
+  "subtitlePositionLow": "Low",
+  "@subtitlePositionLow": {
+    "description": "Subtitle position choice: close to the bottom edge"
+  },
+  "subtitlePositionNormal": "Normal",
+  "@subtitlePositionNormal": {
+    "description": "Subtitle position choice (the default)"
+  },
+  "subtitlePositionHigh": "High",
+  "@subtitlePositionHigh": {
+    "description": "Subtitle position choice: above text that is part of the picture"
+  },
+  "settingsDoubleTapSkip": "Double-tap to skip",
+  "@settingsDoubleTapSkip": {
+    "description": "Settings row (phones and tablets): how far a double tap on a side of the video skips"
+  },
+  "settingsArrowKeysSkip": "Arrow keys skip",
+  "@settingsArrowKeysSkip": {
+    "description": "Settings row (desktop): how far the left and right arrow keys skip in the player"
+  },
+  "skipStepSeconds": "{count, plural, =1{1 second} other{{count} seconds}}",
+  "@skipStepSeconds": {
+    "description": "Choice for the double tap or the arrow keys: 5, 10, 15, 20, 30 or 60 seconds",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playerSubtitleSize": "Size",
+  "@playerSubtitleSize": {
+    "description": "Subtitle menu: the size row"
+  },
+  "playerSubtitleBackground": "Background",
+  "@playerSubtitleBackground": {
+    "description": "Subtitle menu: Outline or Box"
+  },
+  "playerSubtitlePosition": "Position",
+  "@playerSubtitlePosition": {
+    "description": "Subtitle menu: Low, Normal or High"
+  },
+  "playerSizeSmaller": "Smaller subtitles",
+  "@playerSizeSmaller": {
+    "description": "Subtitle menu: the − button of the size row"
+  },
+  "playerSizeBigger": "Bigger subtitles",
+  "@playerSizeBigger": {
+    "description": "Subtitle menu: the + button of the size row"
+  },
+  "playerSubtitleSync": "Sync",
+  "@playerSubtitleSync": {
+    "description": "Subtitle menu: the delay row"
+  },
+  "playerSubtitleDirection": "Direction",
+  "@playerSubtitleDirection": {
+    "description": "Subtitle menu: which way the lines are laid out"
+  },
+  "playerDirectionAuto": "Auto",
+  "@playerDirectionAuto": {
+    "description": "Subtitle direction: worked out from the file"
+  },
+  "playerDirectionRtl": "Right to left",
+  "@playerDirectionRtl": {
+    "description": "Subtitle direction"
+  },
+  "playerDirectionLtr": "Left to right",
+  "@playerDirectionLtr": {
+    "description": "Subtitle direction"
+  },
+  "playerSyncEarlier": "Show subtitles earlier",
+  "@playerSyncEarlier": {
+    "description": "Subtitle menu: -0.1 s button"
+  },
+  "playerSyncLater": "Show subtitles later",
+  "@playerSyncLater": {
+    "description": "Subtitle menu: +0.1 s button"
+  },
+  "playerSyncReset": "Reset",
+  "@playerSyncReset": {
+    "description": "Subtitle menu: sets the delay back to 0"
+  },
+  "playerSyncSeconds": "{value} s",
+  "@playerSyncSeconds": {
+    "description": "Subtitle delay, e.g. '+1.5 s'. value has Western digits and a sign",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "playerMore": "More options",
+  "@playerMore": {
+    "description": "Player: the menu that holds the chips on narrow screens"
+  },
+  "playerResumingFrom": "Resuming from {time}",
+  "@playerResumingFrom": {
+    "description": "Shown for 5 s when the player resumed a saved position",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "playerStartOver": "Start over",
+  "@playerStartOver": {
+    "description": "Button next to 'Resuming from': play from the beginning"
+  },
+  "resume": "Resume",
+  "@resume": {
+    "description": "Details primary button when a title was partly watched"
+  },
+  "minutesLeft": "{minutes} min left",
+  "@minutesLeft": {
+    "description": "Time left of a partly watched video",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "seasonEpisodeShort": "S{season} E{episode}",
+  "@seasonEpisodeShort": {
+    "description": "Short episode label on buttons, e.g. 'S2 E5'",
+    "placeholders": {
+      "season": {
+        "type": "int"
+      },
+      "episode": {
+        "type": "int"
+      }
+    }
+  },
+  "rowContinueWatching": "Continue watching",
+  "@rowContinueWatching": {
+    "description": "Home row of partly watched titles"
+  },
+  "playerUpNext": "Up next",
+  "@playerUpNext": {
+    "description": "Player: the card near the end of an episode that offers the next one"
+  },
+  "playerNextDownloaded": "Next downloaded",
+  "@playerNextDownloaded": {
+    "description": "Player, without a connection: the next episode on this device when others before it aren't. Over its number on the card in place of 'Up next', and on the button in place of 'Next episode'"
+  },
+  "playerPlayNow": "Play now",
+  "@playerPlayNow": {
+    "description": "Up next card: start the next episode at once"
+  },
+  "playerHide": "Hide",
+  "@playerHide": {
+    "description": "Up next card: hide it and don't start the next episode by itself"
+  },
+  "playerStillWatching": "Still watching?",
+  "@playerStillWatching": {
+    "description": "Up next card after 3 automatic episodes: playback paused until someone answers"
+  },
+  "playerSkipIntro": "Skip intro",
+  "@playerSkipIntro": {
+    "description": "Player: jump to the end of the intro (shown while the playhead is inside one)"
+  },
+  "playerLock": "Lock controls",
+  "@playerLock": {
+    "description": "Player (phones): ignore touches so the video isn't changed by accident"
+  },
+  "playerUnlock": "Unlock",
+  "@playerUnlock": {
+    "description": "Player: the button that ends the controls lock"
+  },
+  "playerSeekAmount": "{amount} s",
+  "@playerSeekAmount": {
+    "description": "Double-tap seek feedback, e.g. '+30 s'. The amount carries its sign",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "playerBrightness": "Brightness",
+  "@playerBrightness": {
+    "description": "Player: label of the brightness level shown while swiping"
+  },
+  "playerVolume": "Volume",
+  "@playerVolume": {
+    "description": "Player: label of the volume level shown while swiping"
+  },
+  "playerFullScreen": "Full screen",
+  "@playerFullScreen": {
+    "description": "Player (desktop): button and tooltip to fill the screen"
+  },
+  "playerExitFullScreen": "Exit full screen",
+  "@playerExitFullScreen": {
+    "description": "Player (desktop): leave full screen"
+  },
+  "playerMuted": "Muted",
+  "@playerMuted": {
+    "description": "Player: short note after M mutes the sound"
+  },
+  "playerQualityLowered": "This device couldn't play {from}, so it switched to {to}.",
+  "@playerQualityLowered": {
+    "description": "Player: note after the decoder failed and a lower quality was picked, e.g. 4K to 1080p",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "playerQualityFailed": "{from} wouldn't load, so it switched to {to}.",
+  "@playerQualityFailed": {
+    "description": "Player: note after a quality kept failing to load (a server error, after its retries) and a lower one was picked, e.g. 4K to 1080p",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "tvPressOkToType": "OK to type",
+  "@tvPressOkToType": {
+    "description": "TV: shown on a focused text box; typing starts only after OK (docs/TV.md R8)"
+  },
+  "tvBackCloses": "Back closes",
+  "@tvBackCloses": {
+    "description": "TV: at the bottom of a side panel, says the remote's Back button closes it"
+  },
+  "tvBack": "Back",
+  "@tvBack": {
+    "description": "TV: a button that goes back to the previous page"
+  },
+  "tvFilterKind": "Kind",
+  "@tvFilterKind": {
+    "description": "TV genre page: the chip that picks movies or series"
+  },
+  "tvFilterAudio": "Audio",
+  "@tvFilterAudio": {
+    "description": "TV genre page: the chip that picks the audio language"
+  },
+  "tvOk": "OK",
+  "@tvOk": {"description": "TV: closes a message panel"},
+  "tvFreeSpace": "{size} free on this TV",
+  "@tvFreeSpace": {"description": "TV download panel: free storage", "placeholders": {"size": {"type": "String"}}},
+  "tvTooBig": "Too big · {size}",
+  "@tvTooBig": {"description": "TV download panel: a quality that doesn't fit in the free space", "placeholders": {"size": {"type": "String"}}},
+  "tvAboutEach": "about {size} each",
+  "@tvAboutEach": {"description": "TV season download panel: the size of one episode", "placeholders": {"size": {"type": "String"}}},
+  "tvGoToDownloads": "Go to Downloads",
+  "@tvGoToDownloads": {"description": "TV download panel: opens the Downloads tab"},
+  "keepDownloading": "Keep downloading",
+  "@keepDownloading": {"description": "The safe answer when asked to cancel a download"},
+  "keepIt": "Keep it",
+  "@keepIt": {"description": "The safe answer when asked to delete a download, or to start it over in another quality"},
+  "tvDeleteQuestion": "Delete this download from the TV?",
+  "@tvDeleteQuestion": {"description": "TV: asked before deleting a finished download"},
+  "tvDownloadingPercent": "Downloading · {percent}%",
+  "@tvDownloadingPercent": {"description": "TV: a running download", "placeholders": {"percent": {"type": "int"}}},
+  "episodeWatched": "watched",
+  "@episodeWatched": {"description": "An episode watched to the end: the TV's episode row, and after its size in Downloads"},
+  "tvDownloadSeasonNumber": "Download season {number}",
+  "@tvDownloadSeasonNumber": {"description": "TV episodes pane: downloads every episode of that season", "placeholders": {"number": {"type": "int"}}},
+  "tvPlayerVideo": "Video",
+  "@tvPlayerVideo": {"description": "TV player: the accessible name of the video while the controls are hidden (OK pauses, arrows seek)"},
+  "tvPlayerWas": "was {time}",
+  "@tvPlayerWas": {"description": "TV player, while seeking: where the video was before, e.g. '24:26 · was 19:26'", "placeholders": {"time": {"type": "String"}}},
+  "tvPlayerChip": "{name}: {value}",
+  "@tvPlayerChip": {"description": "TV player: the accessible name of a chip, e.g. 'Subtitles: Arabic'", "placeholders": {"name": {"type": "String"}, "value": {"type": "String"}}},
+  "tvPlaying": "Playing",
+  "@tvPlaying": {"description": "TV player's episodes panel: marks the episode playing now"},
+  "tvDetails": "Details",
+  "@tvDetails": {"description": "TV Library: a button that opens a title's page"},
+  "tvRemove": "Remove",
+  "@tvRemove": {"description": "TV Library: removes a title from Continue watching"},
+  "tvFavoritesEmpty": "Pick Favorite on any title to keep it here.",
+  "@tvFavoritesEmpty": {"description": "TV Library: the empty Favorites shelf (TVs have no taps)"},
+  "tvBrowseHome": "Browse Home",
+  "@tvBrowseHome": {"description": "TV Downloads, when empty: goes to the Home tab"},
+  "tvPercent": "{percent}%",
+  "@tvPercent": {"description": "TV Downloads: how much of a download is done", "placeholders": {"percent": {"type": "int"}}},
+  "tvCancel": "Cancel",
+  "@tvCancel": {"description": "TV Downloads: cancels a download (asks first)"},
+  "tvFolderIntro": "After Cinemakom is installed again, Android doesn't let it delete the downloads it had before. On the next screen, allow the {folder} folder: Use this folder, then Allow.",
+  "@tvFolderIntro": {
+    "description": "TV, deleting a download from before a reinstall: why Android's folder screen comes next, and what to press",
+    "placeholders": {"folder": {"type": "String"}}
+  },
+  "tvFolderRefusedTitle": "Not deleted",
+  "@tvFolderRefusedTitle": {
+    "description": "TV: the folder wasn't allowed, or the TV has no screen for it"
+  },
+  "tvFolderRefused": "The folder wasn't allowed, so the video can't be deleted from here. You can take it off the list, but it stays on the TV until you delete it with a file manager.",
+  "@tvFolderRefused": {
+    "description": "TV, under Not deleted; one download or a series'"
+  },
+  "tvRemoveFromList": "Remove from the list",
+  "@tvRemoveFromList": {
+    "description": "TV: takes a download off the list and leaves its video on the TV"
+  },
+  "tvDelete": "Delete",
+  "@tvDelete": {"description": "TV Downloads: deletes a finished download (asks first)"},
+  "tvMovie": "Movie",
+  "@tvMovie": {"description": "TV Downloads: a downloaded movie's row, e.g. 'Movie · 1080p · 2.9 GB'"},
+  "settingsReportBug": "Report a bug",
+  "@settingsReportBug": {"description": "Settings → Help: send a bug report by email or on GitHub"},
+  "settingsGithub": "Cinemakom on GitHub",
+  "@settingsGithub": {"description": "Settings → Help: opens the project's GitHub page"},
+  "bugReportByEmail": "By email (easiest)",
+  "@bugReportByEmail": {"description": "Report a bug: write an email; the app fills in its version and the device"},
+  "bugReportOnGithub": "On GitHub (needs an account)",
+  "@bugReportOnGithub": {"description": "Report a bug: GitHub's bug form, filled in with the version and device"},
+  "bugReportSubject": "Cinemakom bug report",
+  "@bugReportSubject": {"description": "Subject of a bug report email"},
+  "bugReportWhatHappened": "What happened?",
+  "@bugReportWhatHappened": {"description": "Bug report email: the first question to answer"},
+  "bugReportWhatDoing": "What were you doing when it happened? Add a screenshot if you can.",
+  "@bugReportWhatDoing": {"description": "Bug report email: the second question"},
+  "bugReportLanguage": "App language: English",
+  "@bugReportLanguage": {"description": "Bug report email: the app's language, in the device details at the end"},
+  "bugReportNoApp": "Couldn't open an app for this. Write to {address}",
+  "@bugReportNoApp": {"description": "Shown when no mail app or browser could open the report", "placeholders": {"address": {"type": "String"}}},
+  "tvScanWithPhone": "Scan with your phone's camera",
+  "@tvScanWithPhone": {"description": "TV: under a panel title; the panel shows QR codes"},
+  "settingsActivityLog": "Activity log",
+  "@settingsActivityLog": {"description": "Settings → Help: opens what the app did recently (the on-device log), to help find a problem"},
+  "activityLogNote": "What the app did recently, and any errors, kept on this device to help find a problem that happened once. This log never leaves the device unless you share it.",
+  "@activityLogNote": {"description": "Activity log: the text under the title"},
+  "activityLogShare": "Share the log",
+  "@activityLogShare": {"description": "Activity log (phones): share the log file, e.g. in a chat or an email"},
+  "activityLogSave": "Save a copy",
+  "@activityLogSave": {"description": "Activity log (computers): save the log as a text file"},
+  "activityLogSaved": "Saved: {path}",
+  "@activityLogSaved": {"description": "Activity log: after saving a copy", "placeholders": {"path": {"type": "String"}}},
+  "activityLogClear": "Clear",
+  "@activityLogClear": {"description": "Activity log: empties it"},
+  "activityLogCleared": "The log is empty now",
+  "@activityLogCleared": {"description": "Activity log: after Clear"},
+  "activityLogEmpty": "Nothing recorded yet",
+  "@activityLogEmpty": {"description": "Activity log: when it has no entries"},
+  "activityLogFailed": "Couldn't get the log ready",
+  "@activityLogFailed": {"description": "Activity log: when the file to share or save couldn't be made"},
+  "activityLogToPhone": "Open it on your phone",
+  "@activityLogToPhone": {"description": "TV activity log: shows a QR code that opens the log on a phone"},
+  "activityLogSameWifi": "Your phone must be on the same Wi-Fi as the TV. The code works while this is open.",
+  "@activityLogSameWifi": {"description": "TV activity log: under the QR code"},
+  "activityLogNoNetwork": "Connect the TV to Wi-Fi to open the log on your phone.",
+  "@activityLogNoNetwork": {"description": "TV activity log: when the TV has no local network"},
+  "activityLogAdb": "From a computer: adb pull {path}",
+  "@activityLogAdb": {"description": "Activity log (Android): where the files are, for a developer with adb", "placeholders": {"path": {"type": "String"}}},
+  "bugReportAttachLog": "If you can, share the activity log too (Settings → Help → Activity log).",
+  "@bugReportAttachLog": {"description": "Bug report email: asks for the activity log, after the questions"},
+  "settingsLiquidGlass": "Liquid glass",
+  "@settingsLiquidGlass": {"description": "Settings → General (phones): whether the floating tab bar at the bottom is see-through glass that bends the page behind it, or solid"},
+  "settingsLiquidGlassOn": "On",
+  "@settingsLiquidGlassOn": {"description": "Settings → General → Liquid glass: the tab bar is glass"},
+  "settingsLiquidGlassOff": "Off",
+  "@settingsLiquidGlassOff": {"description": "Settings → General → Liquid glass: the tab bar is solid"},
+  "settingsLiquidGlassSlow": "Off, too slow here",
+  "@settingsLiquidGlassSlow": {"description": "Settings → General → Liquid glass: the app turned the glass off by itself because it made scrolling late on this phone; tapping turns it on again"},
+  "settingsFrameRate": "Frame rate on screen",
+  "@settingsFrameRate": {"description": "Settings → Help: shows the app's frame rate and frame times over every page, to check how smooth it is"},
+  "settingsFrameRateOn": "Shown",
+  "@settingsFrameRateOn": {"description": "Settings → Help → Frame rate on screen: shown"},
+  "settingsFrameRateOff": "Hidden",
+  "@settingsFrameRateOff": {"description": "Settings → Help → Frame rate on screen: hidden"},
+  "frameRateWaiting": "– fps · screen {hz} Hz",
+  "@frameRateWaiting": {"description": "Frame-rate panel before anything has moved; hz is the screen's refresh rate", "placeholders": {"hz": {"type": "int"}}},
+  "frameRateFps": "{fps} fps · screen {hz} Hz",
+  "@frameRateFps": {"description": "Frame-rate panel: frames per second of the last scroll or animation, and the screen's refresh rate", "placeholders": {"fps": {"type": "String"}, "hz": {"type": "int"}}},
+  "frameRateGaps": "Frames {typical} ms apart, longest {longest} · {late, plural, =0{none late} =1{1 late} other{{late} late}}",
+  "@frameRateGaps": {"description": "Frame-rate panel: usual and longest time between frames, and how many frames came late", "placeholders": {"typical": {"type": "String"}, "longest": {"type": "String"}, "late": {"type": "int"}}},
+  "frameRateWork": "Longest build {build} ms, raster {raster} ms",
+  "@frameRateWork": {"description": "Frame-rate panel: the longest time to build and to draw (raster) one frame", "placeholders": {"build": {"type": "String"}, "raster": {"type": "String"}}},
+  "frameRateNoWheel": "Wheel: nothing",
+  "@frameRateNoWheel": {"description": "Frame-rate panel: the mouse wheel sent nothing during the last scroll"},
+  "frameRateWheel": "Wheel: {events, plural, =1{1 event} other{{events} events}} of {delta} px, {gap} ms apart",
+  "@frameRateWheel": {"description": "Frame-rate panel: what the mouse wheel sent during the last scroll: how many events, how far each, how often", "placeholders": {"events": {"type": "int"}, "delta": {"type": "String"}, "gap": {"type": "String"}}},
+  "downloadContinue": "Continue",
+  "@downloadContinue": {"description": "The button of a stopped download that continues from the bytes it saved"},
+  "downloadStartOver": "Start over",
+  "@downloadStartOver": {"description": "The button of a stopped download whose saved bytes are lost: it downloads again from the start"},
+  "downloadCantContinue": "Can't continue · it starts over",
+  "@downloadCantContinue": {"description": "A stopped download's saved bytes can't be used: Start over downloads it from the start"},
+  "posterOpen": "Open the poster",
+  "@posterOpen": {"description": "Title page: what a screen reader says for the poster, which opens it full size"},
+  "posterSave": "Save poster",
+  "@posterSave": {"description": "Poster viewer: saves the poster at its full size (the gallery on a phone, a save dialog on a computer)"},
+  "backgroundHintText": "Your phone stopped a download while Cinemakom was in the background, and it waited until you opened the app. To let downloads continue by themselves, open App info, then Battery usage, and allow background activity.",
+  "@backgroundHintText": {"description": "Downloads tab, Android phones: shown after a download had to wait for the app to be opened. 'App info', 'Battery usage' and 'Allow background activity' are Android's own names"},
+  "backgroundHintOpen": "Open App info",
+  "@backgroundHintOpen": {"description": "Button of backgroundHintText: opens the app's page in Android's settings"},
+  "backgroundHintDismiss": "No thanks",
+  "@backgroundHintDismiss": {"description": "Button of backgroundHintText: hides it for good"},
+  "posterSaved": "Saved to {place}",
+  "@posterSaved": {"description": "Poster viewer: after saving; place is a folder, e.g. Pictures/Cinemakom", "placeholders": {"place": {"type": "String"}}},
+  "posterSaveFailed": "Couldn't save the poster",
+  "@posterSaveFailed": {"description": "Poster viewer: when saving failed"},
+  "posterFileName": "{title} poster",
+  "@posterFileName": {"description": "The suggested file name of a saved poster (without .jpg)", "placeholders": {"title": {"type": "String"}}},
+  "posterImageType": "Images",
+  "@posterImageType": {"description": "Poster viewer (computers): the file type in the save dialog"},
+  "updateAvailable": "Cinemakom {version} is out",
+  "@updateAvailable": {"description": "Home's notice and the TV's panel title: a newer version can be downloaded", "placeholders": {"version": {"type": "String"}}},
+  "updateGet": "Update",
+  "@updateGet": {"description": "Button of updateAvailable: opens the website's download page (on a TV, how to get it)"},
+  "updateHide": "Hide until the next version",
+  "@updateHide": {"description": "Tooltip of the ✕ that closes updateAvailable"},
+  "updateNoBrowser": "Open {address} in your browser to update",
+  "@updateNoBrowser": {"description": "No browser could be opened; address is cinemakom.com", "placeholders": {"address": {"type": "String"}}},
+  "settingsNewVersion": "New version",
+  "@settingsNewVersion": {"description": "Settings → Help, only when there is one; its value is the version"},
+  "settingsCheckNow": "Check for updates",
+  "@settingsCheckNow": {"description": "Settings → Help: a button that asks cinemakom.com for the latest version now; its value is settingsVersion, then how the check went"},
+  "settingsVersion": "Version {version}",
+  "@settingsVersion": {"description": "Value of settingsCheckNow: the version installed", "placeholders": {"version": {"type": "String"}}},
+  "settingsChecking": "Checking…",
+  "@settingsChecking": {"description": "Value of settingsCheckNow while it asks"},
+  "settingsIsLatest": "Up to date",
+  "@settingsIsLatest": {"description": "Value of settingsCheckNow: nothing newer than the version installed. Short: it shares a phone's row with the label"},
+  "settingsCheckFailed": "Couldn't check",
+  "@settingsCheckFailed": {"description": "Value of settingsCheckNow: cinemakom.com didn't answer. Short, like settingsIsLatest"},
+  "settingsCheckUpdates": "Check every day",
+  "@settingsCheckUpdates": {"description": "Settings → Help: whether the app asks cinemakom.com once a day"},
+  "settingsCheckUpdatesOn": "On",
+  "@settingsCheckUpdatesOn": {"description": "Settings → Help → Check every day: on"},
+  "settingsCheckUpdatesOff": "Off",
+  "@settingsCheckUpdatesOff": {"description": "Settings → Help → Check every day: off"},
+  "settingsCrashReports": "Send crash reports",
+  "@settingsCrashReports": {"description": "Settings → Help: whether a report is sent when the app crashes"},
+  "settingsCrashReportsOn": "On",
+  "@settingsCrashReportsOn": {"description": "Settings → Help → Send crash reports: on"},
+  "settingsCrashReportsOff": "Off",
+  "@settingsCrashReportsOff": {"description": "Settings → Help → Send crash reports: off"},
+  "settingsCrashReportsNote": "If Cinemakom crashes, it tells the developer where it stopped, and on what device and version. Never what you watch, search for or download.",
+  "@settingsCrashReportsNote": {"description": "Under Settings → Help, explains settingsCrashReports"},
+  "tvUpdateHide": "Hide",
+  "@tvUpdateHide": {"description": "TV Home: closes updateAvailable until the next version"},
+  "tvUpdateHow": "On this TV, open the Downloader app or the browser and type this address:",
+  "@tvUpdateHow": {"description": "TV update panel, above cinemakom.com/tv. Downloader is an app's name"},
+  "tvUpdateKeeps": "Then install it over this version. Your favorites, history and downloads stay.",
+  "@tvUpdateKeeps": {"description": "TV update panel, under the address"},
+  "titleGone": "Cinemana no longer lists this title, so it may not play.",
+  "@titleGone": {"description": "Details of a movie that search still shows but whose record Cinemana removed. Play is still offered"},
+  "seriesGone": "Cinemana no longer lists this series, so its episodes can't be shown.",
+  "@seriesGone": {"description": "Details of a series that search still shows but whose record and episode list Cinemana removed. Play may still start its first episode"},
+  "settingsTvKeyboard": "Search keyboard",
+  "@settingsTvKeyboard": {"description": "TV Settings: which on-screen keyboard Search opens"},
+  "tvKeyboardOurs": "Cinemakom",
+  "@tvKeyboardOurs": {"description": "TV Settings, Search keyboard: the app's own on-screen keyboard"},
+  "tvKeyboardOursDetail": "Works with the remote",
+  "@tvKeyboardOursDetail": {"description": "Under the app's own keyboard in the panel"},
+  "tvKeyboardSystem": "TV keyboard",
+  "@tvKeyboardSystem": {"description": "The TV's own on-screen keyboard: in Settings, and a key on the app's keyboard that opens it"},
+  "tvKeyboardSystemDetail": "For voice typing",
+  "@tvKeyboardSystemDetail": {"description": "Under the TV's own keyboard in the panel"},
+  "tvKeySpace": "Space",
+  "@tvKeySpace": {"description": "TV on-screen keyboard: the space key"},
+  "tvKeyDelete": "Delete letter",
+  "@tvKeyDelete": {"description": "TV on-screen keyboard: the backspace key's accessible name (it shows an icon)"},
+  "tvKeyClear": "Clear",
+  "@tvKeyClear": {"description": "TV on-screen keyboard: empties the box"},
+  "recoveryTitle": "Cinemakom closed unexpectedly",
+  "@recoveryTitle": {"description": "The recovery screen, after two crashes at the start (Linux; Android's are in res/values/strings.xml)"},
+  "recoverySafe": "Your library and downloads are safe.",
+  "@recoverySafe": {"description": "Recovery screen, under recoveryTitle"},
+  "recoverySend": "Send report",
+  "@recoverySend": {"description": "Recovery screen: sends the crash report"},
+  "recoveryTryAgain": "Try again",
+  "@recoveryTryAgain": {"description": "Recovery screen: starts the app again"},
+  "recoverySending": "Sending…",
+  "@recoverySending": {"description": "Recovery screen, after recoverySend"},
+  "recoverySent": "Sent. Thank you.",
+  "@recoverySent": {"description": "Recovery screen: the report left"},
+  "recoveryLater": "No connection. It will be sent later.",
+  "@recoveryLater": {"description": "Recovery screen: the report waits for a connection"},
+  "recoveryNotSent": "No connection. Try again when you’re online.",
+  "@recoveryNotSent": {"description": "Recovery screen: reports are off, so it doesn't wait"},
+  "recoveryNewest": "The newest version is at cinemakom.com",
+  "@recoveryNewest": {"description": "Recovery screen, at the bottom"}
+}
